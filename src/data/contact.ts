@@ -35,16 +35,16 @@ export const sharedSiteTargets = {
     i18n: { "zh-CN": "QQ", en: "QQ" },
     group: "im",
   },
-  matrix: {
-    command: "./Matrix",
-    href: "https://matrix.to/#/@hobrd:matrix.org",
-    i18n: { "zh-CN": "Matrix", en: "Matrix" },
-    group: "im",
-  },
   discord: {
     command: "./Discord",
     href: "https://discord.gg/rgAZKrmC",
     i18n: { "zh-CN": "Discord", en: "Discord" },
+    group: "im",
+  },
+  matrix: {
+    command: "./Matrix",
+    href: "https://matrix.to/#/@hobrd:matrix.org",
+    i18n: { "zh-CN": "Matrix", en: "Matrix" },
     group: "im",
   },
 
@@ -54,16 +54,16 @@ export const sharedSiteTargets = {
     i18n: { "zh-CN": "哔哩哔哩", en: "Bilibili" },
     group: "social",
   },
-  rednote: {
-    command: "./RedNote",
-    href: "https://xhslink.cn/o/5w0Gq6fbyel",
-    i18n: { "zh-CN": "小红书", en: "RedNote" },
-    group: "social",
-  },
   zhihu: {
     command: "./Zhihu",
     href: "https://www.zhihu.com/people/hobr",
     i18n: { "zh-CN": "知乎", en: "Zhihu" },
+    group: "social",
+  },
+  rednote: {
+    command: "./RedNote",
+    href: "https://xhslink.cn/o/5w0Gq6fbyel",
+    i18n: { "zh-CN": "小红书", en: "RedNote" },
     group: "social",
   },
   x: {
@@ -85,10 +85,16 @@ export const sharedSiteTargets = {
     i18n: { "zh-CN": "GitHub", en: "GitHub" },
     group: "development",
   },
-  git: {
-    command: "./Hobr's Git",
-    href: "https://git.hobr.site/",
-    i18n: { "zh-CN": "自有Git", en: "Hosted Git" },
+  gitee: {
+    command: "./Gitee",
+    href: "https://gitee.com/Hobr",
+    i18n: { "zh-CN": "Gitee", en: "Gitee" },
+    group: "development",
+  },
+  codeberg: {
+    command: "./Codeberg",
+    href: "https://codeberg.org/Hobr",
+    i18n: { "zh-CN": "Codeberg", en: "Codeberg" },
     group: "development",
   },
   huggingface: {
@@ -97,16 +103,10 @@ export const sharedSiteTargets = {
     i18n: { "zh-CN": "Hugging Face", en: "Hugging Face" },
     group: "development",
   },
-  orcid: {
-    command: "./ORCID",
-    href: "https://orcid.org/0009-0005-6599-5461",
-    i18n: { "zh-CN": "ORCID", en: "ORCID" },
-    group: "development",
-  },
-  gitee: {
-    command: "./Gitee",
-    href: "https://gitee.com/Hobr",
-    i18n: { "zh-CN": "Gitee", en: "Gitee" },
+  git: {
+    command: "./Hobr's Git",
+    href: "https://git.hobr.site/",
+    i18n: { "zh-CN": "自有Git", en: "Hosted Git" },
     group: "development",
   },
 } as const satisfies Record<string, SharedSiteTarget>;
