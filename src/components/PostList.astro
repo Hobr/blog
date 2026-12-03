@@ -1,32 +1,58 @@
 ---
 import type { Locale } from "../i18n/config";
 import { toLocalePath } from "../i18n/config";
+import { getDictionary } from "../i18n/dictionary";
 import type { BlogPost } from "../lib/posts";
 
 interface Props {
   posts: BlogPost[];
   locale: Locale;
   emptyMessage?: string;
+  readingTimeFormatter?: (minutes: number) => string;
 }
 
-const { posts, locale, emptyMessage = "No posts found." } = Astro.props;
+const {
+  posts,
+  locale,
+  emptyMessage = "No posts found.",
+  readingTimeFormatter,
+} = Astro.props;
+const formatReadingTime =
+  readingTimeFormatter ?? getDictionary(locale).articlePage.readingTime;
 ---
 
 {posts.length > 0 ? (
   <ol class="post-list">
-    {posts.map((post) => (
-      <li>
-        <a href={toLocalePath(locale, `/blog/${post.slug}`)}>
-          <span class="post-list__title">{post.title}</span>
-          <time datetime={post.publishedAt.toISOString()}>
-            {post.dateLabel}
-          </time>
-          <span class="post-list__arrow" aria-hidden="true">
-            -&gt;
-          </span>
-        </a>
-      </li>
-    ))}
+    {posts.map((post) => {
+      const visibleTags = post.tags.slice(0, 3);
+      return (
+        <li>
+          <a href={toLocalePath(locale, `/blog/${post.slug}`)}>
+            <span class="post-list__main">
+              <span class="post-list__title">{post.title}</span>
+              {visibleTags.length > 0 && (
+                <span class="post-list__tags">
+                  {visibleTags.map((tag) => (
+                    <span class="post-list__tag">#{tag}</span>
+                  ))}
+                </span>
+              )}
+            </span>
+            <span class="post-list__meta">
+              <span class="post-list__reading">
+                {formatReadingTime(post.readingMinutes)}
+              </span>
+              <time datetime={post.publishedAt.toISOString()}>
+                {post.dateLabel}
+              </time>
+            </span>
+            <span class="post-list__arrow" aria-hidden="true">
+              -&gt;
+            </span>
+          </a>
+        </li>
+      );
+    })}
   </ol>
 ) : (
   <p class="empty-state">{emptyMessage}</p>

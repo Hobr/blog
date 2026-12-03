@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   assertUniqueSlugs,
   createAdjacentPostMap,
+  estimateReadingMinutes,
   groupPostsByMonth,
   groupPostsByTag,
   normalizePostRecord,
@@ -169,5 +170,16 @@ test("assertUniqueSlugs rejects duplicate slugs", () => {
         }),
       ]),
     /Duplicate post slug: older/,
+  );
+});
+
+test("estimateReadingMinutes calculates CJK and English reading time with 1-minute floor", () => {
+  assert.equal(estimateReadingMinutes(""), 1);
+  assert.equal(estimateReadingMinutes("Hello world"), 1);
+  assert.equal(estimateReadingMinutes("字".repeat(600)), 2);
+  assert.equal(estimateReadingMinutes("word ".repeat(400)), 2);
+  assert.equal(
+    estimateReadingMinutes(`${"字".repeat(300)} ${"word ".repeat(200)}`),
+    2,
   );
 });

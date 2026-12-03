@@ -56,6 +56,10 @@ export const zhCN = {
     empty: "友情链接正在整理中",
   },
   contact: {
+    panelSubtitle: "ls ~/联系 && open ~/联系/<分组>/<平台>",
+    devTab: "开发",
+    imTab: "即时通讯",
+    socialTab: "社交",
     imSubtitle: "ls ~/联系/即时通讯 && open ~/联系/即时通讯/<方式>",
     developmentSubtitle: "ls ~/开发 && open ~/开发/<平台>",
     socialSubtitle: "ls ~/联系/社交媒体 && open ~/联系/社交媒体/<平台>",

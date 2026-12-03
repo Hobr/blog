@@ -1,8 +1,8 @@
 ---
+import ContactTabsPanel from "../components/ContactTabsPanel.astro";
 import Layout from "../layouts/Layout.astro";
 import PostList from "../components/PostList.astro";
 import ProfilePanel from "../components/ProfilePanel.astro";
-import SitesCommandPanel from "../components/SitesCommandPanel.astro";
 import type { ContactSiteGroups } from "../data/contact";
 import type { ProfileData } from "../data/profile";
 import type { AlternateLink, Locale } from "../i18n/config";
@@ -36,8 +36,8 @@ const {
   alternateLinks={alternateLinks}
 >
   <main class="page-shell" id="main-content">
-    <div class="contact-grid">
-      <section class="terminal-panel">
+    <div class="home-hero">
+      <section class="terminal-panel home-hero__profile">
         <p class="terminal-prompt">
           <span aria-hidden="true">$</span>
           {dictionary.home.profileSubtitle}
@@ -45,38 +45,10 @@ const {
         <ProfilePanel profile={profile} />
       </section>
 
-      <section class="terminal-panel">
-        <p class="terminal-prompt">
-          <span aria-hidden="true">$</span>
-          {dictionary.contact.imSubtitle}
-        </p>
-        <SitesCommandPanel
-          sites={contactGroups.im}
-          label={dictionary.contact.imSubtitle}
-        />
-      </section>
-
-      <section class="terminal-panel">
-        <p class="terminal-prompt">
-          <span aria-hidden="true">$</span>
-          {dictionary.contact.developmentSubtitle}
-        </p>
-        <SitesCommandPanel
-          sites={contactGroups.development}
-          label={dictionary.contact.developmentSubtitle}
-        />
-      </section>
-
-      <section class="terminal-panel">
-        <p class="terminal-prompt">
-          <span aria-hidden="true">$</span>
-          {dictionary.contact.socialSubtitle}
-        </p>
-        <SitesCommandPanel
-          sites={contactGroups.social}
-          label={dictionary.contact.socialSubtitle}
-        />
-      </section>
+      <ContactTabsPanel
+        contactGroups={contactGroups}
+        contactCopy={dictionary.contact}
+      />
     </div>
 
     <section class="terminal-panel latest-panel">
@@ -94,6 +66,7 @@ const {
         posts={latestPosts}
         locale={locale}
         emptyMessage={dictionary.common.noPosts}
+        readingTimeFormatter={dictionary.articlePage.readingTime}
       />
     </section>
   </main>

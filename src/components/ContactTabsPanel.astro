@@ -1,0 +1,149 @@
+---
+import SitesCommandPanel from "./SitesCommandPanel.astro";
+import type { ContactSiteGroups } from "../data/contact";
+import type { SiteDictionary } from "../i18n/dictionary";
+
+interface Props {
+  contactGroups: ContactSiteGroups;
+  contactCopy: SiteDictionary["contact"];
+}
+
+const { contactGroups, contactCopy } = Astro.props;
+
+const tabs = [
+  {
+    key: "development",
+    label: contactCopy.devTab,
+    subtitle: contactCopy.developmentSubtitle,
+    sites: contactGroups.development,
+  },
+  {
+    key: "im",
+    label: contactCopy.imTab,
+    subtitle: contactCopy.imSubtitle,
+    sites: contactGroups.im,
+  },
+  {
+    key: "social",
+    label: contactCopy.socialTab,
+    subtitle: contactCopy.socialSubtitle,
+    sites: contactGroups.social,
+  },
+] as const;
+---
+
+<section class="terminal-panel contact-tabs" data-contact-tabs>
+  <p class="terminal-prompt">
+    <span aria-hidden="true">$</span>
+    {contactCopy.panelSubtitle}
+  </p>
+
+  <div
+    class="contact-tabs__list"
+    role="tablist"
+    aria-label={contactCopy.panelSubtitle}
+  >
+    {tabs.map((tab, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`contact-tab-${tab.key}`}
+        class="contact-tabs__tab"
+        aria-selected={index === 0 ? "true" : "false"}
+        aria-controls={`contact-panel-${tab.key}`}
+        tabindex={index === 0 ? 0 : -1}
+        data-contact-tab={tab.key}
+      >
+        <span>{tab.label}</span>
+        <span class="contact-tabs__count" aria-hidden="true">
+          {tab.sites.length}
+        </span>
+      </button>
+    ))}
+  </div>
+
+  {tabs.map((tab, index) => (
+    <div
+      id={`contact-panel-${tab.key}`}
+      role="tabpanel"
+      aria-labelledby={`contact-tab-${tab.key}`}
+      hidden={index !== 0}
+      data-contact-panel={tab.key}
+    >
+      <SitesCommandPanel sites={tab.sites} label={tab.subtitle} />
+    </div>
+  ))}
+</section>
+
+<script>
+  const initContactTabs = () => {
+    document
+      .querySelectorAll<HTMLElement>("[data-contact-tabs]")
+      .forEach((root) => {
+        if (root.dataset.bound === "true") {
+          return;
+        }
+        root.dataset.bound = "true";
+
+        const tabButtons = Array.from(
+          root.querySelectorAll<HTMLButtonElement>("[data-contact-tab]"),
+        );
+        const panels = Array.from(
+          root.querySelectorAll<HTMLElement>("[data-contact-panel]"),
+        );
+
+        const activateTab = (key: string, focusTab = false) => {
+          tabButtons.forEach((button) => {
+            const active = button.dataset.contactTab === key;
+            button.setAttribute("aria-selected", active ? "true" : "false");
+            button.tabIndex = active ? 0 : -1;
+            if (active && focusTab) {
+              button.focus();
+            }
+          });
+
+          panels.forEach((panel) => {
+            panel.hidden = panel.dataset.contactPanel !== key;
+          });
+        };
+
+        tabButtons.forEach((button, index) => {
+          button.addEventListener("click", () => {
+            const key = button.dataset.contactTab;
+            if (key) {
+              activateTab(key);
+            }
+          });
+
+          button.addEventListener("keydown", (event) => {
+            let nextIndex: number | undefined;
+            if (event.key === "ArrowRight") {
+              nextIndex = (index + 1) % tabButtons.length;
+            } else if (event.key === "ArrowLeft") {
+              nextIndex = (index - 1 + tabButtons.length) % tabButtons.length;
+            } else if (event.key === "Home") {
+              nextIndex = 0;
+            } else if (event.key === "End") {
+              nextIndex = tabButtons.length - 1;
+            }
+
+            if (nextIndex !== undefined) {
+              event.preventDefault();
+              const nextKey = tabButtons[nextIndex]?.dataset.contactTab;
+              if (nextKey) {
+                activateTab(nextKey, true);
+              }
+            }
+          });
+        });
+      });
+  };
+
+  const win = window as Window & { __hobrContactTabsInit?: boolean };
+  if (!win.__hobrContactTabsInit) {
+    win.__hobrContactTabsInit = true;
+    document.addEventListener("astro:page-load", initContactTabs);
+  }
+
+  initContactTabs();
+</script>

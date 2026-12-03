@@ -5,6 +5,7 @@ export type RawPostRecord = {
     slug: string;
     date: string;
     tags: string[];
+    readingMinutes?: number;
   };
 };
 
@@ -15,7 +16,25 @@ export type NormalizedPost = {
   tags: string[];
   publishedAt: Date;
   dateLabel: string;
+  readingMinutes: number;
 };
+
+export function estimateReadingMinutes(content: string): number {
+  const cleaned = content
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/```[\w-]*\n?/g, " ")
+    .replace(/https?:\/\/\S+/g, " ");
+
+  const cjkMatches = cleaned.match(/[\u3400-\u9fff\uf900-\ufaff]/g);
+  const cjkCount = cjkMatches ? cjkMatches.length : 0;
+
+  const nonCjkText = cleaned.replace(/[\u3400-\u9fff\uf900-\ufaff]/g, " ");
+  const wordMatches = nonCjkText.match(/[A-Za-z0-9_]+(?:['’-][A-Za-z0-9_]+)*/g);
+  const wordCount = wordMatches ? wordMatches.length : 0;
+
+  const minutes = Math.ceil(cjkCount / 300 + wordCount / 200);
+  return Math.max(1, minutes);
+}
 
 export type RenderedPostHeading = {
   depth: number;
@@ -100,6 +119,12 @@ export function normalizePostRecord(record: RawPostRecord): NormalizedPost {
   }
 
   const publishedAt = parsePostDate(record.data.date);
+  const readingMinutes =
+    typeof record.data.readingMinutes === "number" &&
+    Number.isFinite(record.data.readingMinutes) &&
+    record.data.readingMinutes >= 1
+      ? Math.round(record.data.readingMinutes)
+      : 1;
 
   return {
     id: record.id,
@@ -108,6 +133,7 @@ export function normalizePostRecord(record: RawPostRecord): NormalizedPost {
     tags,
     publishedAt,
     dateLabel: publishedAt.toISOString().slice(0, 10),
+    readingMinutes,
   };
 }
 

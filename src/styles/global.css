@@ -294,15 +294,16 @@ select {
 .command-list__link--avatar img {
   width: 3rem;
   height: 3rem;
-  border-radius: 50%;
+  border: 1px solid var(--surfaceBorder);
+  border-radius: 0;
   object-fit: cover;
 }
 
-.contact-grid {
+.home-hero {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   gap: 1rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .profile-panel {
@@ -310,10 +311,11 @@ select {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);
   column-gap: clamp(0.5rem, 1vw, 1rem);
+  row-gap: 0.9rem;
   align-items: baseline;
   min-width: 0;
   min-height: 0;
-  padding: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 3vw, 3rem);
+  padding: clamp(1.5rem, 3.5vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
 }
 
 .profile-panel__portrait {
@@ -322,6 +324,7 @@ select {
   align-self: center;
   width: calc(var(--profile-name-size) * 0.9);
   height: calc(var(--profile-name-size) * 0.9);
+  border: 1px solid var(--surfaceBorder);
   object-fit: cover;
 }
 
@@ -351,9 +354,87 @@ select {
   grid-row: 2;
   margin: 0;
   color: var(--textMain);
-  font-family: var(--font-reading), sans-serif;
-  line-height: 1.85;
+  font-family: var(--font-reading);
+  line-height: 1.8;
   white-space: pre-line;
+}
+
+.profile-panel__now {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 3;
+  gap: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--surfaceBorderStrong);
+  font-size: 0.76rem;
+}
+
+.profile-panel__now-label {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.profile-panel__now-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--textSoft);
+}
+
+.contact-tabs {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-tabs__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--surfaceBorder);
+  background: color-mix(in srgb, var(--backgroundElevated) 35%, transparent);
+}
+
+.contact-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.35rem;
+  padding: 0.35rem 0.65rem;
+  color: var(--textSoft);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition:
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+
+.contact-tabs__tab + .contact-tabs__tab {
+  border-left: 1px solid var(--surfaceBorder);
+}
+
+.contact-tabs__tab:hover {
+  color: var(--textStrong);
+  background: var(--backgroundElevated);
+}
+
+.contact-tabs__tab[aria-selected="true"] {
+  color: var(--textStrong);
+  border-bottom-color: var(--accent);
+  background: var(--backgroundSubtle);
+  font-weight: 600;
+}
+
+.contact-tabs__count {
+  color: var(--textSoft);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .command-list,
@@ -383,25 +464,21 @@ select {
   transition:
     color 180ms var(--ease-out),
     background-color 180ms var(--ease-out),
-    padding 180ms var(--ease-out);
+    box-shadow 180ms var(--ease-out);
 }
 
 .command-list a {
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 0.75rem;
-  min-height: 3.25rem;
-  padding: 0.55rem 0.35rem;
+  min-height: 3.1rem;
+  padding: 0.5rem 0.65rem;
 }
 
 .command-list a:hover,
 .post-list a:hover {
   color: var(--textStrong);
   background: var(--backgroundElevated);
-}
-
-.command-list a:hover {
-  padding-right: 0.55rem;
-  padding-left: 0.55rem;
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .command-list a:active,
@@ -480,12 +557,14 @@ select {
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: clamp(0.75rem, 3vw, 2rem);
   min-height: 4rem;
-  padding: 0.85rem 0.35rem;
+  padding: 0.85rem 0.65rem;
 }
 
-.post-list a:hover {
-  padding-right: 0.6rem;
-  padding-left: 0.6rem;
+.post-list__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
 }
 
 .post-list__title {
@@ -493,6 +572,30 @@ select {
   font-size: clamp(0.98rem, 1.2vw, 1.08rem);
   font-weight: 620;
   overflow-wrap: anywhere;
+}
+
+.post-list__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+}
+
+.post-list__tag {
+  color: var(--textSoft);
+  font-size: 0.7rem;
+}
+
+.post-list__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--textSoft);
+  font-size: 0.73rem;
+  white-space: nowrap;
+}
+
+.post-list__reading {
+  color: var(--textSoft);
 }
 
 .friends-list .post-list__title {
@@ -504,7 +607,8 @@ select {
 .friends-list img {
   width: 3rem;
   height: 3rem;
-  border-radius: 50%;
+  border: 1px solid var(--surfaceBorder);
+  border-radius: 0;
   object-fit: cover;
 }
 
@@ -710,6 +814,13 @@ select {
   overflow: hidden;
   color: var(--accent);
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.article-meta__stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   white-space: nowrap;
 }
 
@@ -1231,14 +1342,32 @@ dialog::backdrop {
 
 .site-footer {
   display: flex;
-  min-height: 5.5rem;
+  min-height: 3.75rem;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  padding: 1.25rem 0;
+  gap: 1rem;
+  padding: 0.75rem 0;
   color: var(--textSoft);
   border-top: 1px solid var(--surfaceBorder);
   font-size: 0.74rem;
+}
+
+.site-footer__status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.site-footer__mode {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  color: var(--accentContrast);
+  background: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 .site-footer__copyright {
@@ -1256,7 +1385,7 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .theme-switcher,
@@ -1419,7 +1548,7 @@ dialog::backdrop {
 
 @media (max-width: 900px) {
   .index-page,
-  .contact-grid,
+  .home-hero,
   .archive-group {
     grid-template-columns: 1fr;
   }
@@ -1507,11 +1636,13 @@ dialog::backdrop {
     gap: 0.5rem 1rem;
   }
 
-  .post-list__title {
+  .post-list__main,
+  .friends-list .post-list__title {
     grid-column: 1 / -1;
   }
 
-  .post-list time {
+  .post-list__meta,
+  .post-list__address {
     grid-column: 1;
   }
 
@@ -1578,6 +1709,7 @@ dialog::backdrop {
   .post-pagination__item,
   .theme-switcher__trigger,
   .theme-popover__option,
+  .contact-tabs__tab,
   .code-block__copy,
   .article-toc li {
     transition: none;

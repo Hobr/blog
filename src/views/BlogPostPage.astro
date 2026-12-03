@@ -45,6 +45,7 @@ const tocHeadings = (
   dictionary={dictionary}
   alternateLinks={alternateLinks}
   canonicalPath={toLocalePath(defaultLocale, `/blog/${post.slug}/`)}
+  statusMode="READ"
 >
   <div class="reading-progress" aria-hidden="true"></div>
   <main class="page-shell article-page" id="main-content">
@@ -77,9 +78,15 @@ const tocHeadings = (
       >
         <header class="article-meta" lang={locale}>
           <p class="article-meta__path">~/blog/{post.slug}.md</p>
-          <time datetime={post.publishedAt.toISOString()}>
-            {post.dateLabel}
-          </time>
+          <div class="article-meta__stats">
+            <span>
+              {dictionary.articlePage.readingTime(post.readingMinutes)}
+            </span>
+            <span aria-hidden="true">·</span>
+            <time datetime={post.publishedAt.toISOString()}>
+              {post.dateLabel}
+            </time>
+          </div>
           <TagList
             tags={post.tags}
             locale={locale}

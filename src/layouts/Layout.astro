@@ -23,6 +23,7 @@ interface Props {
   dictionary: SiteDictionary;
   alternateLinks: AlternateLink[];
   canonicalPath?: string;
+  statusMode?: string;
 }
 
 const {
@@ -32,6 +33,7 @@ const {
   dictionary,
   alternateLinks,
   canonicalPath = Astro.url.pathname,
+  statusMode = "NORMAL",
 } = Astro.props;
 
 const siteBase = Astro.site ?? Astro.url;
@@ -87,12 +89,17 @@ const themeBootstrapScript = getThemeBootstrapScript();
         transition:name="site-footer"
         transition:animate="none"
       >
-        <p class="site-footer__copyright">
-          <span aria-hidden="true">$</span>
-          <a href="https://github.com/Hobr/blog">
-            <span>{`printf "© ${currentYear} ${dictionary.brand.name}"`}</span>
-          </a>
-        </p>
+        <div class="site-footer__status">
+          <span class="site-footer__mode" aria-hidden="true">
+            {statusMode}
+          </span>
+          <p class="site-footer__copyright">
+            <span aria-hidden="true">$</span>
+            <a href="https://github.com/Hobr/blog">
+              <span>{`printf "© ${currentYear} ${dictionary.brand.name}"`}</span>
+            </a>
+          </p>
+        </div>
         <div class="site-footer__controls">
           <ThemeSwitcher label={dictionary.brand.themeLabel} />
           <LanguageSwitcher

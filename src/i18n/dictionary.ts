@@ -61,6 +61,10 @@ export type SiteDictionary = {
     empty: string;
   };
   contact: {
+    panelSubtitle: string;
+    devTab: string;
+    imTab: string;
+    socialTab: string;
     imSubtitle: string;
     developmentSubtitle: string;
     socialSubtitle: string;

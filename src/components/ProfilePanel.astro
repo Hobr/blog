@@ -21,4 +21,12 @@ const { profile } = Astro.props;
   <h1>{profile.name}</h1>
   <p class="profile-panel__role">{profile.role}</p>
   <p class="profile-panel__bio">{profile.bio}</p>
+  <div class="profile-panel__now">
+    <span class="profile-panel__now-label">{profile.now.label}</span>
+    <ul class="profile-panel__now-list">
+      {profile.now.items.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+  </div>
 </div>

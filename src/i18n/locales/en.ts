@@ -57,6 +57,10 @@ export const en = {
     empty: "Friend links are being collected",
   },
   contact: {
+    panelSubtitle: "ls ~/contact && open ~/contact/<group>/<target>",
+    devTab: "Dev",
+    imTab: "IM",
+    socialTab: "Social",
     imSubtitle: "ls ~/contact/im && open ~/contact/im/<target>",
     developmentSubtitle: "ls ~/development && open ~/development/<platform>",
     socialSubtitle:
