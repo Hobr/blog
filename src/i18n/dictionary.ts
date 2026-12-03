@@ -88,6 +88,20 @@ export type SiteDictionary = {
     imagePreview: string;
     readingTime: (minutes: number) => string;
   };
+  commandPalette: {
+    triggerLabel: string;
+    title: string;
+    placeholder: string;
+    empty: string;
+    close: string;
+    hint: string;
+    sections: {
+      posts: string;
+      tags: string;
+      navigation: string;
+      commands: string;
+    };
+  };
 };
 
 const dictionaries = {

@@ -83,4 +83,18 @@ export const zhCN = {
     imagePreview: "图片预览",
     readingTime: (minutes: number) => `${minutes} 分钟阅读`,
   },
+  commandPalette: {
+    triggerLabel: "打开命令面板 (Ctrl+K)",
+    title: "命令面板",
+    placeholder: "搜索文章、标签，或输入 : 执行命令...",
+    empty: "没有匹配的结果",
+    close: "Esc",
+    hint: "↑↓ 选择 · Enter 执行 · Esc 关闭 · : 命令模式",
+    sections: {
+      posts: "文章",
+      tags: "标签",
+      navigation: "导航",
+      commands: "命令",
+    },
+  },
 } as const;

@@ -1,6 +1,7 @@
 ---
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
+import CommandPalette from "../components/CommandPalette.astro";
 import LanguageSwitcher from "../components/LanguageSwitcher.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import ThemeSwitcher from "../components/ThemeSwitcher.astro";
@@ -110,5 +111,10 @@ const themeBootstrapScript = getThemeBootstrapScript();
         </div>
       </footer>
     </div>
+    <CommandPalette
+      locale={locale}
+      dictionary={dictionary}
+      alternateLinks={alternateLinks}
+    />
   </body>
 </html>

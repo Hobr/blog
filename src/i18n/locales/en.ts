@@ -85,4 +85,18 @@ export const en = {
     imagePreview: "Image preview",
     readingTime: (minutes: number) => `${minutes} min read`,
   },
+  commandPalette: {
+    triggerLabel: "Open command palette (Ctrl+K)",
+    title: "Command Palette",
+    placeholder: "Search posts, tags, or type : for commands...",
+    empty: "No matching results",
+    close: "Esc",
+    hint: "↑↓ Select · Enter Run · Esc Close · : Command mode",
+    sections: {
+      posts: "Posts",
+      tags: "Tags",
+      navigation: "Navigation",
+      commands: "Commands",
+    },
+  },
 } as const;

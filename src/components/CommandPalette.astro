@@ -1,0 +1,548 @@
+---
+import { themes } from "../data/themes";
+import { toLocalePath, type AlternateLink, type Locale } from "../i18n/config";
+import type { SiteDictionary } from "../i18n/dictionary";
+
+interface Props {
+  locale: Locale;
+  dictionary: SiteDictionary;
+  alternateLinks: AlternateLink[];
+}
+
+const { locale, dictionary, alternateLinks } = Astro.props;
+
+const paletteConfig = {
+  locale,
+  empty: dictionary.commandPalette.empty,
+  sections: dictionary.commandPalette.sections,
+  navItems: [
+    {
+      label: dictionary.nav.home,
+      command: ":open home",
+      href: toLocalePath(locale, "/"),
+    },
+    {
+      label: dictionary.nav.blog,
+      command: ":open blog",
+      href: toLocalePath(locale, "/blog"),
+    },
+    {
+      label: dictionary.nav.archive,
+      command: ":open archive",
+      href: toLocalePath(locale, "/archive"),
+    },
+    {
+      label: dictionary.nav.tags,
+      command: ":open tags",
+      href: toLocalePath(locale, "/tags"),
+    },
+    {
+      label: dictionary.nav.friends,
+      command: ":open friends",
+      href: toLocalePath(locale, "/friends"),
+    },
+  ],
+  alternateLinks: alternateLinks.map((link) => ({
+    locale: link.locale,
+    label: link.label,
+    href: link.href,
+  })),
+  themes: themes.map((theme) => ({
+    id: theme.id,
+    label: theme.label,
+    variant: theme.variant,
+  })),
+  blogBase: toLocalePath(locale, "/blog"),
+  tagBase: toLocalePath(locale, "/tags"),
+};
+---
+
+<dialog
+  class="command-palette"
+  closedby="any"
+  aria-labelledby="command-palette-title"
+  data-command-palette
+  data-palette-config={JSON.stringify(paletteConfig)}
+>
+  <h2 id="command-palette-title" class="sr-only">
+    {dictionary.commandPalette.title}
+  </h2>
+  <div class="command-palette__bar">
+    <span class="command-palette__prompt" aria-hidden="true">
+      $
+    </span>
+    <input
+      type="search"
+      class="command-palette__input"
+      placeholder={dictionary.commandPalette.placeholder}
+      aria-label={dictionary.commandPalette.title}
+      aria-controls="command-palette-list"
+      autocomplete="off"
+      spellcheck="false"
+      data-palette-input
+    />
+    <button
+      type="button"
+      class="command-palette__close"
+      data-palette-close
+      aria-label={dictionary.commandPalette.close}
+    >
+      {dictionary.commandPalette.close}
+    </button>
+  </div>
+
+  <div
+    id="command-palette-list"
+    class="command-palette__list"
+    role="listbox"
+    aria-label={dictionary.commandPalette.title}
+    data-palette-list
+  ></div>
+
+  <p class="command-palette__hint">{dictionary.commandPalette.hint}</p>
+</dialog>
+
+<script>
+  import { navigate } from "astro:transitions/client";
+
+  type IndexedPost = {
+    title: string;
+    slug: string;
+    date: string;
+    tags: string[];
+    readingMinutes: number;
+  };
+
+  type SearchIndexPayload = {
+    posts: IndexedPost[];
+    tags: string[];
+  };
+
+  type PaletteConfig = {
+    locale: string;
+    empty: string;
+    sections: {
+      posts: string;
+      tags: string;
+      navigation: string;
+      commands: string;
+    };
+    navItems: Array<{ label: string; command: string; href: string }>;
+    alternateLinks: Array<{ locale: string; label: string; href: string }>;
+    themes: Array<{ id: string; label: string; variant: string }>;
+    blogBase: string;
+    tagBase: string;
+  };
+
+  type PaletteAction =
+    | {
+        id: string;
+        section: string;
+        title: string;
+        meta: string;
+        keywords: string;
+        kind: "navigate";
+        href: string;
+      }
+    | {
+        id: string;
+        section: string;
+        title: string;
+        meta: string;
+        keywords: string;
+        kind: "theme";
+        themeId: string;
+      };
+
+  let cachedIndex: SearchIndexPayload | undefined;
+  let indexPromise: Promise<SearchIndexPayload> | undefined;
+
+  const loadSearchIndex = async (): Promise<SearchIndexPayload> => {
+    if (cachedIndex) {
+      return cachedIndex;
+    }
+
+    indexPromise ??= fetch("/search-index.json")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return response.json() as Promise<SearchIndexPayload>;
+      })
+      .then((payload) => {
+        cachedIndex = payload;
+        return payload;
+      })
+      .catch(() => ({ posts: [], tags: [] }));
+
+    return indexPromise;
+  };
+
+  const getActiveDialog = (): HTMLDialogElement | null =>
+    document.querySelector<HTMLDialogElement>("[data-command-palette]");
+
+  const readConfig = (dialog: HTMLDialogElement): PaletteConfig | null => {
+    const raw = dialog.dataset.paletteConfig;
+    if (!raw) {
+      return null;
+    }
+    try {
+      return JSON.parse(raw) as PaletteConfig;
+    } catch {
+      return null;
+    }
+  };
+
+  const joinBasePath = (base: string, suffix: string): string =>
+    `${base.replace(/\/$/, "")}/${suffix}`;
+
+  const buildItems = (
+    config: PaletteConfig,
+    index: SearchIndexPayload,
+    rawQuery: string,
+  ): PaletteAction[] => {
+    const query = rawQuery.trim().toLowerCase();
+    const isCommandMode = query.startsWith(":");
+
+    const commandActions: PaletteAction[] = [
+      ...config.navItems.map((nav) => ({
+        id: `nav:${nav.command}`,
+        section: config.sections.navigation,
+        title: nav.label,
+        meta: nav.command,
+        keywords: `${nav.label} ${nav.command}`.toLowerCase(),
+        kind: "navigate" as const,
+        href: nav.href,
+      })),
+      ...config.themes.map((theme) => ({
+        id: `theme:${theme.id}`,
+        section: config.sections.commands,
+        title: `:theme ${theme.label}`,
+        meta: theme.variant,
+        keywords:
+          `:theme ${theme.id} ${theme.label} ${theme.variant}`.toLowerCase(),
+        kind: "theme" as const,
+        themeId: theme.id,
+      })),
+      ...config.alternateLinks.map((alt) => ({
+        id: `lang:${alt.locale}`,
+        section: config.sections.commands,
+        title: `:lang ${alt.locale}`,
+        meta: alt.label,
+        keywords: `:lang ${alt.locale} ${alt.label}`.toLowerCase(),
+        kind: "navigate" as const,
+        href: alt.href,
+      })),
+    ];
+
+    const postActions: PaletteAction[] = index.posts.map((post) => ({
+      id: `post:${post.slug}`,
+      section: config.sections.posts,
+      title: post.title,
+      meta: post.date,
+      keywords:
+        `${post.title} ${post.slug} ${post.tags.join(" ")}`.toLowerCase(),
+      kind: "navigate" as const,
+      href: joinBasePath(config.blogBase, post.slug),
+    }));
+
+    const tagActions: PaletteAction[] = index.tags.map((tag) => ({
+      id: `tag:${tag}`,
+      section: config.sections.tags,
+      title: `#${tag}`,
+      meta: `./tags/${tag}`,
+      keywords: `#${tag} ${tag}`.toLowerCase(),
+      kind: "navigate" as const,
+      href: joinBasePath(config.tagBase, encodeURIComponent(tag)),
+    }));
+
+    if (isCommandMode) {
+      const cmdQuery = query.slice(1).trim();
+      if (!cmdQuery) {
+        return commandActions.slice(0, 12);
+      }
+      return commandActions
+        .filter((item) => item.keywords.includes(cmdQuery))
+        .slice(0, 16);
+    }
+
+    if (!query) {
+      return [
+        ...config.navItems.map((nav) => ({
+          id: `nav:${nav.command}`,
+          section: config.sections.navigation,
+          title: nav.label,
+          meta: nav.command,
+          keywords: nav.label.toLowerCase(),
+          kind: "navigate" as const,
+          href: nav.href,
+        })),
+        ...postActions.slice(0, 6),
+        ...commandActions.filter((item) => item.kind === "theme").slice(0, 3),
+      ];
+    }
+
+    const matchedPosts = postActions
+      .filter((item) => item.keywords.includes(query))
+      .slice(0, 10);
+    const matchedTags = tagActions
+      .filter((item) => item.keywords.includes(query))
+      .slice(0, 6);
+    const matchedCommands = commandActions
+      .filter((item) => item.keywords.includes(query))
+      .slice(0, 6);
+
+    return [...matchedPosts, ...matchedTags, ...matchedCommands];
+  };
+
+  let currentItems: PaletteAction[] = [];
+  let activeIndex = 0;
+
+  const setActiveOption = (dialog: HTMLDialogElement, nextIndex: number) => {
+    const buttons = Array.from(
+      dialog.querySelectorAll<HTMLButtonElement>("[data-palette-option]"),
+    );
+    if (buttons.length === 0) {
+      activeIndex = -1;
+      dialog
+        .querySelector<HTMLInputElement>("[data-palette-input]")
+        ?.removeAttribute("aria-activedescendant");
+      return;
+    }
+
+    activeIndex =
+      ((nextIndex % buttons.length) + buttons.length) % buttons.length;
+    buttons.forEach((button, index) => {
+      const selected = index === activeIndex;
+      button.setAttribute("aria-selected", selected ? "true" : "false");
+      button.classList.toggle("is-active", selected);
+      if (selected) {
+        dialog
+          .querySelector<HTMLInputElement>("[data-palette-input]")
+          ?.setAttribute("aria-activedescendant", button.id);
+        button.scrollIntoView({ block: "nearest" });
+      }
+    });
+  };
+
+  const executeItem = (dialog: HTMLDialogElement, item: PaletteAction) => {
+    dialog.close();
+    if (item.kind === "theme") {
+      window.dispatchEvent(
+        new CustomEvent("hobr:set-theme", {
+          detail: { themeId: item.themeId },
+        }),
+      );
+      return;
+    }
+    navigate(item.href);
+  };
+
+  const renderResults = (
+    dialog: HTMLDialogElement,
+    config: PaletteConfig,
+    items: PaletteAction[],
+  ) => {
+    const listEl = dialog.querySelector<HTMLElement>("[data-palette-list]");
+    if (!listEl) {
+      return;
+    }
+
+    currentItems = items;
+    listEl.replaceChildren();
+
+    if (items.length === 0) {
+      const emptyEl = document.createElement("p");
+      emptyEl.className = "command-palette__empty";
+      emptyEl.textContent = config.empty;
+      listEl.appendChild(emptyEl);
+      activeIndex = -1;
+      return;
+    }
+
+    let lastSection = "";
+    items.forEach((item, index) => {
+      if (item.section !== lastSection) {
+        lastSection = item.section;
+        const sectionEl = document.createElement("div");
+        sectionEl.className = "command-palette__section";
+        sectionEl.textContent = item.section;
+        listEl.appendChild(sectionEl);
+      }
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.id = `palette-option-${index}`;
+      button.className = "command-palette__option";
+      button.setAttribute("role", "option");
+      button.setAttribute("aria-selected", "false");
+      button.dataset.paletteOption = String(index);
+
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "command-palette__title";
+      titleSpan.textContent = item.title;
+
+      const metaSpan = document.createElement("span");
+      metaSpan.className = "command-palette__meta";
+      metaSpan.textContent = item.meta;
+
+      button.append(titleSpan, metaSpan);
+      button.addEventListener("click", () => {
+        executeItem(dialog, item);
+      });
+      listEl.appendChild(button);
+    });
+
+    setActiveOption(dialog, 0);
+  };
+
+  const refreshPalette = async (dialog: HTMLDialogElement) => {
+    const config = readConfig(dialog);
+    const input = dialog.querySelector<HTMLInputElement>(
+      "[data-palette-input]",
+    );
+    if (!config || !input) {
+      return;
+    }
+
+    const index = await loadSearchIndex();
+    const items = buildItems(config, index, input.value);
+    renderResults(dialog, config, items);
+  };
+
+  const openPalette = async (initialQuery = "") => {
+    const dialog = getActiveDialog();
+    if (!dialog) {
+      return;
+    }
+
+    const input = dialog.querySelector<HTMLInputElement>(
+      "[data-palette-input]",
+    );
+    if (input) {
+      input.value = initialQuery;
+    }
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+
+    input?.focus();
+    await refreshPalette(dialog);
+  };
+
+  const bindDialog = () => {
+    const dialog = getActiveDialog();
+    if (!dialog || dialog.dataset.bound === "true") {
+      return;
+    }
+    dialog.dataset.bound = "true";
+
+    const input = dialog.querySelector<HTMLInputElement>(
+      "[data-palette-input]",
+    );
+    const closeBtn = dialog.querySelector<HTMLButtonElement>(
+      "[data-palette-close]",
+    );
+
+    closeBtn?.addEventListener("click", () => {
+      dialog.close();
+    });
+
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      dialog.addEventListener("click", (event) => {
+        if (event.target !== dialog) {
+          return;
+        }
+        const rect = dialog.getBoundingClientRect();
+        const isDialogContent =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!isDialogContent) {
+          dialog.close();
+        }
+      });
+    }
+
+    input?.addEventListener("input", () => {
+      void refreshPalette(dialog);
+    });
+
+    input?.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setActiveOption(dialog, activeIndex + 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setActiveOption(dialog, activeIndex - 1);
+      } else if (event.key === "Enter") {
+        const selected = currentItems[activeIndex];
+        if (selected) {
+          event.preventDefault();
+          executeItem(dialog, selected);
+        }
+      }
+    });
+  };
+
+  const isEditableTarget = (target: EventTarget | null): boolean => {
+    if (!(target instanceof HTMLElement)) {
+      return false;
+    }
+    if (target.isContentEditable) {
+      return true;
+    }
+    const tag = target.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  };
+
+  const win = window as Window & { __hobrPaletteInit?: boolean };
+  if (!win.__hobrPaletteInit) {
+    win.__hobrPaletteInit = true;
+
+    document.addEventListener("astro:page-load", bindDialog);
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+      if (target.closest("[data-command-palette-trigger]")) {
+        void openPalette();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const dialog = getActiveDialog();
+      if (!dialog) {
+        return;
+      }
+
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (dialog.open) {
+          dialog.close();
+        } else {
+          void openPalette();
+        }
+        return;
+      }
+
+      if (
+        event.key === "/" &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        !dialog.open &&
+        !isEditableTarget(event.target)
+      ) {
+        event.preventDefault();
+        void openPalette();
+      }
+    });
+  }
+
+  bindDialog();
+</script>

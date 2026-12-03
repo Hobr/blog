@@ -77,5 +77,15 @@ const activeSection = links.find((link) => {
         ))}
       </ul>
     </nav>
+    <button
+      type="button"
+      class="site-command-trigger"
+      data-command-palette-trigger
+      aria-label={dictionary.commandPalette.triggerLabel}
+      title={dictionary.commandPalette.triggerLabel}
+    >
+      <span aria-hidden="true">&gt;_</span>
+      <kbd>Ctrl+K</kbd>
+    </button>
   </div>
 </header>
