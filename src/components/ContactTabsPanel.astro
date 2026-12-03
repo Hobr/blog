@@ -12,12 +12,6 @@ const { contactGroups, contactCopy } = Astro.props;
 
 const tabs = [
   {
-    key: "development",
-    label: contactCopy.devTab,
-    subtitle: contactCopy.developmentSubtitle,
-    sites: contactGroups.development,
-  },
-  {
     key: "im",
     label: contactCopy.imTab,
     subtitle: contactCopy.imSubtitle,
@@ -28,6 +22,12 @@ const tabs = [
     label: contactCopy.socialTab,
     subtitle: contactCopy.socialSubtitle,
     sites: contactGroups.social,
+  },
+  {
+    key: "development",
+    label: contactCopy.devTab,
+    subtitle: contactCopy.developmentSubtitle,
+    sites: contactGroups.development,
   },
 ] as const;
 ---
