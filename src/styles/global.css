@@ -109,14 +109,18 @@ select {
 }
 
 .site-shell {
+  display: flex;
+  flex-direction: column;
   width: min(calc(100% - (var(--shell-gutter) * 2)), var(--page-max-width));
   min-height: 100dvh;
   margin: 0 auto;
-  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .page-transition-shell {
-  min-height: calc(100dvh - 12rem);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   isolation: isolate;
 }
 
@@ -254,12 +258,12 @@ select {
 .page-shell {
   display: grid;
   gap: 1rem;
-  padding: clamp(1.5rem, 4vw, 3rem) 0 clamp(3rem, 7vw, 6rem);
+  padding: clamp(1.5rem, 4vw, 3rem) 0 clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .error-page {
-  min-height: calc(100dvh - 12rem);
-  align-items: center;
+  flex: 1;
+  align-content: center;
 }
 
 .error-panel__body {
