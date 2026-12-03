@@ -15,7 +15,6 @@ import {
 import type { AlternateLink, Locale } from "../i18n/config";
 import type { SiteDictionary } from "../i18n/dictionary";
 import "../styles/global.css";
-import "katex/dist/katex.min.css";
 
 interface Props {
   title: string;
@@ -24,6 +23,10 @@ interface Props {
   dictionary: SiteDictionary;
   alternateLinks: AlternateLink[];
   canonicalPath?: string;
+  description?: string;
+  ogType?: "website" | "article";
+  publishedTime?: string;
+  includeCodeStyles?: boolean;
 }
 
 const {
@@ -33,12 +36,17 @@ const {
   dictionary,
   alternateLinks,
   canonicalPath = Astro.url.pathname,
+  description = siteDescription,
+  ogType = "website",
+  publishedTime,
+  includeCodeStyles = false,
 } = Astro.props;
 
 const siteBase = Astro.site ?? Astro.url;
 const canonical = new URL(canonicalPath, siteBase).href;
+const ogLocale = locale === "zh-CN" ? "zh_CN" : "en_US";
 const currentYear = new Date().getFullYear();
-const themeStyles = getThemeStyles();
+const themeStyles = getThemeStyles({ includeSyntax: includeCodeStyles });
 const themeBootstrapScript = getThemeBootstrapScript();
 ---
 
@@ -69,10 +77,25 @@ const themeBootstrapScript = getThemeBootstrapScript();
       />
     ))}
     <meta name="generator" content={Astro.generator} />
-    <meta name="description" content={siteDescription} />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={dictionary.brand.name} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:image" content={avatarUrl} />
+    {ogType === "article" && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={avatarUrl} />
     <style is:inline set:html={themeStyles}></style>
     <Font cssVariable="--font-terminal" />
     <script is:inline set:html={themeBootstrapScript}></script>
+    <slot name="head" />
     <ClientRouter />
     <title>{title}</title>
   </head>

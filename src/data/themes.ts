@@ -324,7 +324,8 @@ export const markdownThemes = Object.fromEntries(
   themes.map(({ id, markdownTheme }) => [id, markdownTheme]),
 );
 
-export function getThemeStyles() {
+export function getThemeStyles(options?: { includeSyntax?: boolean }) {
+  const includeSyntax = options?.includeSyntax ?? true;
   const themeRules = themes
     .map((theme) => {
       const paletteVars = Object.entries(theme.palette)
@@ -337,19 +338,19 @@ ${paletteVars}
 }`;
     })
     .join("\n\n");
-  const syntaxRules = Object.keys(markdownThemes)
-    .map(
-      (themeId) => `:root[data-theme="${themeId}"] .astro-code,
+  const syntaxRules = includeSyntax
+    ? Object.keys(markdownThemes)
+        .map(
+          (themeId) => `:root[data-theme="${themeId}"] .astro-code,
 :root[data-theme="${themeId}"] .astro-code span {
     color: var(--shiki-${themeId});
     background-color: var(--shiki-${themeId}-bg);
 }`,
-    )
-    .join("\n\n");
+        )
+        .join("\n\n")
+    : "";
 
-  return `${themeRules}
-
-${syntaxRules}
+  return `${themeRules}${syntaxRules ? `\n\n${syntaxRules}` : ""}
 
 html {
     background: var(--background);

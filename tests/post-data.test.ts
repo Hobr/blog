@@ -5,6 +5,7 @@ import {
   assertUniqueSlugs,
   createAdjacentPostMap,
   estimateReadingMinutes,
+  extractPostExcerpt,
   groupPostsByMonth,
   groupPostsByTag,
   normalizePostRecord,
@@ -182,4 +183,23 @@ test("estimateReadingMinutes calculates CJK and English reading time with 1-minu
     estimateReadingMinutes(`${"字".repeat(300)} ${"word ".repeat(200)}`),
     2,
   );
+});
+
+test("extractPostExcerpt strips markdown syntax and truncates cleanly", () => {
+  const md = [
+    "# Post Title",
+    "",
+    "<!-- hidden comment -->",
+    "This has [a link](https://example.com) and `inline code`.",
+    "",
+    "```ts",
+    "const secret = 42;",
+    "```",
+    "",
+    "![image](photo.png)",
+    "$$x^2 + y^2 = z^2$$",
+  ].join("\n");
+
+  assert.equal(extractPostExcerpt(md), "This has a link and inline code.");
+  assert.equal(extractPostExcerpt("a".repeat(160), 10), "aaaaaaaaa…");
 });

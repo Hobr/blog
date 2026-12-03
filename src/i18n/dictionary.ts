@@ -30,6 +30,7 @@ export type SiteDictionary = {
   };
   serverError: {
     metaTitle: string;
+    command: string;
     title: string;
     message: string;
   };

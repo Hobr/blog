@@ -6,6 +6,7 @@ export type RawPostRecord = {
     date: string;
     tags: string[];
     readingMinutes?: number;
+    excerpt?: string;
   };
 };
 
@@ -17,7 +18,28 @@ export type NormalizedPost = {
   publishedAt: Date;
   dateLabel: string;
   readingMinutes: number;
+  excerpt: string;
 };
+
+export function extractPostExcerpt(content: string, maxLength = 140): string {
+  const plain = content
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/\$\$[\s\S]*?\$\$/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/^\s*#\s+[^\n]+/m, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^[ \t]*[>#]+[ \t]*/gm, "")
+    .replace(/[`*_~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!plain || plain.length <= maxLength) {
+    return plain;
+  }
+
+  return `${plain.slice(0, maxLength - 1).trimEnd()}…`;
+}
 
 export function estimateReadingMinutes(content: string): number {
   const cleaned = content
@@ -125,6 +147,8 @@ export function normalizePostRecord(record: RawPostRecord): NormalizedPost {
     record.data.readingMinutes >= 1
       ? Math.round(record.data.readingMinutes)
       : 1;
+  const excerpt =
+    typeof record.data.excerpt === "string" ? record.data.excerpt.trim() : "";
 
   return {
     id: record.id,
@@ -134,6 +158,7 @@ export function normalizePostRecord(record: RawPostRecord): NormalizedPost {
     publishedAt,
     dateLabel: publishedAt.toISOString().slice(0, 10),
     readingMinutes,
+    excerpt,
   };
 }
 

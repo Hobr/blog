@@ -24,6 +24,7 @@ export const zhCN = {
   },
   serverError: {
     metaTitle: "Hobr.Site | 服务器错误",
+    command: "journalctl -u hobr.site -n 1",
     title: "服务器内部错误",
     message: "服务器遇到了意外错误, 请稍后再试。",
   },

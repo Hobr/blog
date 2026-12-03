@@ -17,6 +17,8 @@ export async function GET(context: { site: URL }) {
       title: post.title,
       pubDate: post.publishedAt,
       link: `/blog/${post.slug}/`,
+      description: post.excerpt || post.title,
+      categories: post.tags,
     })),
   });
 }

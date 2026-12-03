@@ -1,5 +1,6 @@
 ---
 import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+import katexStylesUrl from "katex/dist/katex.min.css?url";
 import PostComments from "../components/PostComments.astro";
 import PostPagination from "../components/PostPagination.astro";
 import TagList from "../components/TagList.astro";
@@ -27,6 +28,9 @@ type ArticleHeading = {
 
 const { locale, dictionary, post, previous, next, Content, alternateLinks } =
   Astro.props;
+const renderedHtml = post.entry.rendered?.html ?? "";
+const hasMath = renderedHtml.includes("katex");
+const hasCode = renderedHtml.includes("astro-code");
 const tocHeadings = (
   (post.entry.rendered?.metadata?.headings ?? []) as ArticleHeading[]
 ).filter(
@@ -45,7 +49,12 @@ const tocHeadings = (
   dictionary={dictionary}
   alternateLinks={alternateLinks}
   canonicalPath={toLocalePath(defaultLocale, `/blog/${post.slug}/`)}
+  description={post.excerpt || post.title}
+  ogType="article"
+  publishedTime={post.publishedAt.toISOString()}
+  includeCodeStyles={hasCode}
 >
+  {hasMath && <link slot="head" rel="stylesheet" href={katexStylesUrl} />}
   <div class="reading-progress" aria-hidden="true"></div>
   <main class="page-shell article-page" id="main-content">
     <div

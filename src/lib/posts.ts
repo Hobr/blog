@@ -3,6 +3,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import {
   assertUniqueSlugs,
   estimateReadingMinutes,
+  extractPostExcerpt,
   extractPostSlug,
   extractPostTitle,
   groupPostsByMonth,
@@ -32,6 +33,7 @@ async function loadPosts(): Promise<BlogPost[]> {
             title: extractPostTitle(entry.id, headings),
             slug: extractPostSlug(entry.id),
             readingMinutes: estimateReadingMinutes(entry.body ?? ""),
+            excerpt: extractPostExcerpt(entry.body ?? ""),
           },
         }),
         entry,

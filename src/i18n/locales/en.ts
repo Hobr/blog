@@ -24,6 +24,7 @@ export const en = {
   },
   serverError: {
     metaTitle: "Hobr.Site | Internal Server Error",
+    command: "journalctl -u hobr.site -n 1",
     title: "Internal server error",
     message:
       "The server encountered an unexpected error. Please try again later.",

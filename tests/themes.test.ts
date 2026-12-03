@@ -6,6 +6,7 @@ import {
   defaultThemeId,
   getThemeBootstrapScript,
   getThemeById,
+  getThemeStyles,
   themes,
 } from "../src/data/themes.ts";
 
@@ -69,4 +70,10 @@ test("defaultTheme matches defaultThemeId and bootstrap script syncs theme metad
   const script = getThemeBootstrapScript();
   assert.ok(script.includes("dataset.themeVariant"));
   assert.ok(script.includes('meta[name="theme-color"]'));
+});
+
+test("getThemeStyles can omit syntax rules when includeSyntax is false", () => {
+  const baseOnly = getThemeStyles({ includeSyntax: false });
+  assert.ok(baseOnly.includes(`data-theme="${defaultThemeId}"`));
+  assert.equal(baseOnly.includes("--shiki-"), false);
 });
