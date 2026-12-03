@@ -83,6 +83,7 @@ const tocHeadings = (
         class="article-shell"
         data-copy-label={dictionary.articlePage.copyCode}
         data-copied-label={dictionary.articlePage.copiedCode}
+        data-table-label={dictionary.articlePage.tableRegion}
       >
         <header class="article-meta" lang={locale}>
           <p class="article-meta__path">~/blog/{post.slug}.md</p>
@@ -328,8 +329,34 @@ const tocHeadings = (
       });
   };
 
+  const enhanceTables = () => {
+    const shell = document.querySelector<HTMLElement>(".article-shell");
+    if (!shell) {
+      return;
+    }
+
+    const tableLabel = shell.dataset.tableLabel ?? "Data table";
+
+    shell
+      .querySelectorAll<HTMLTableElement>(".article-body > table")
+      .forEach((table) => {
+        if (table.closest(".table-wrap")) {
+          return;
+        }
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "table-wrap";
+        wrapper.tabIndex = 0;
+        wrapper.setAttribute("role", "region");
+        wrapper.setAttribute("aria-label", tableLabel);
+        table.parentNode?.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+      });
+  };
+
   const initArticleEnhancements = () => {
     enhanceCodeBlocks();
+    enhanceTables();
     setupTocSpy();
     setupImageLightbox();
   };

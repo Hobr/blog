@@ -9,6 +9,8 @@ export type SiteDictionary = {
     name: string;
     switcherLabel: string;
     themeLabel: string;
+    skipToContent: string;
+    rssLabel: string;
   };
   nav: {
     home: string;
@@ -87,6 +89,7 @@ export type SiteDictionary = {
     copiedCode: string;
     closePreview: string;
     imagePreview: string;
+    tableRegion: string;
     readingTime: (minutes: number) => string;
   };
   commandPalette: {

@@ -96,6 +96,23 @@ select:focus-visible {
   border: 0;
 }
 
+.skip-link {
+  position: fixed;
+  inset-block-start: -100%;
+  inset-inline-start: 0.75rem;
+  z-index: 80;
+  padding: 0.45rem 0.75rem;
+  color: var(--accentContrast);
+  background: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  inset-block-start: 0.75rem;
+}
+
 img,
 svg {
   display: block;
@@ -1198,6 +1215,29 @@ select {
   text-align: right;
 }
 
+.article-body .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25rem;
+}
+
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: 1rem;
+}
+
+.table-wrap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.table-wrap table {
+  margin-block: 0;
+  min-width: min(100%, 34rem);
+}
+
 .article-body table {
   display: table;
   width: 100%;
@@ -1505,6 +1545,14 @@ dialog::backdrop {
   font-size: 0.74rem;
 }
 
+.site-footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  min-width: 0;
+}
+
 .site-footer__copyright {
   display: flex;
   gap: 0.45rem;
@@ -1514,6 +1562,23 @@ dialog::backdrop {
 
 .site-footer__copyright span {
   color: var(--accent);
+}
+
+.site-footer__rss {
+  padding: 0.12rem 0.45rem;
+  color: var(--textSoft);
+  border: 1px solid var(--surfaceBorderStrong);
+  text-decoration: none;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  transition:
+    color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+
+.site-footer__rss:hover {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .site-footer__controls {
@@ -1724,6 +1789,15 @@ dialog::backdrop {
   .site-brand__identity > span,
   .site-nav a span,
   .site-command-trigger kbd {
+    display: none;
+  }
+
+  .site-nav {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-nav::-webkit-scrollbar {
     display: none;
   }
 

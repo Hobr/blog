@@ -100,6 +100,9 @@ const themeBootstrapScript = getThemeBootstrapScript();
     <title>{title}</title>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">
+      {dictionary.brand.skipToContent}
+    </a>
     <div class="site-shell">
       <SiteHeader locale={locale} dictionary={dictionary} />
       <div class="page-transition-shell" transition:animate="slide">
@@ -111,12 +114,17 @@ const themeBootstrapScript = getThemeBootstrapScript();
         transition:name="site-footer"
         transition:animate="none"
       >
-        <p class="site-footer__copyright">
-          <span aria-hidden="true">$</span>
-          <a href="https://github.com/Hobr/blog">
-            <span>{`printf "© ${currentYear} ${dictionary.brand.name}"`}</span>
+        <div class="site-footer__meta">
+          <p class="site-footer__copyright">
+            <span aria-hidden="true">$</span>
+            <a href="https://github.com/Hobr/blog">
+              <span>{`printf "© ${currentYear} ${dictionary.brand.name}"`}</span>
+            </a>
+          </p>
+          <a class="site-footer__rss" href="/rss.xml" data-astro-reload>
+            {dictionary.brand.rssLabel}
           </a>
-        </p>
+        </div>
         <div class="site-footer__controls">
           <ThemeSwitcher label={dictionary.brand.themeLabel} />
           <LanguageSwitcher

@@ -3,6 +3,8 @@ export const en = {
     name: "Hobr.Site",
     switcherLabel: "Language",
     themeLabel: "Theme",
+    skipToContent: "Skip to content",
+    rssLabel: "RSS",
   },
   nav: {
     home: "Home",
@@ -84,6 +86,7 @@ export const en = {
     copiedCode: "Copied",
     closePreview: "Close preview",
     imagePreview: "Image preview",
+    tableRegion: "Data table",
     readingTime: (minutes: number) => `${minutes} min read`,
   },
   commandPalette: {

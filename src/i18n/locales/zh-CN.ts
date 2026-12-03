@@ -3,6 +3,8 @@ export const zhCN = {
     name: "Hobr.Site",
     switcherLabel: "语言",
     themeLabel: "主题",
+    skipToContent: "跳到正文",
+    rssLabel: "RSS",
   },
   nav: {
     home: "首页",
@@ -82,6 +84,7 @@ export const zhCN = {
     copiedCode: "已复制",
     closePreview: "关闭预览",
     imagePreview: "图片预览",
+    tableRegion: "数据表格",
     readingTime: (minutes: number) => `${minutes} 分钟阅读`,
   },
   commandPalette: {
