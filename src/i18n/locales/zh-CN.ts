@@ -73,5 +73,10 @@ export const zhCN = {
     next: "下一篇",
     startOfLog: "这是最早的一篇",
     latestEntry: "已经到达最新一篇",
+    copyCode: "复制",
+    copiedCode: "已复制",
+    closePreview: "关闭预览",
+    imagePreview: "图片预览",
+    readingTime: (minutes: number) => `${minutes} 分钟阅读`,
   },
 } as const;

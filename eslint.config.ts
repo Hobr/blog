@@ -65,11 +65,13 @@ export default defineConfig([
             "position-area",
             "position-try-fallbacks",
             "forced-color-adjust",
+            "animation-timeline",
           ],
           allowSelectors: [
             "selection",
             "view-transition-old",
             "view-transition-new",
+            "modal",
           ],
         },
       ],

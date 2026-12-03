@@ -78,6 +78,11 @@ export type SiteDictionary = {
     next: string;
     startOfLog: string;
     latestEntry: string;
+    copyCode: string;
+    copiedCode: string;
+    closePreview: string;
+    imagePreview: string;
+    readingTime: (minutes: number) => string;
   };
 };
 

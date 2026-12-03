@@ -46,6 +46,7 @@ const tocHeadings = (
   alternateLinks={alternateLinks}
   canonicalPath={toLocalePath(defaultLocale, `/blog/${post.slug}/`)}
 >
+  <div class="reading-progress" aria-hidden="true"></div>
   <main class="page-shell article-page" id="main-content">
     <div
       class:list={[
@@ -69,7 +70,11 @@ const tocHeadings = (
           </nav>
         </aside>
       )}
-      <article class="article-shell">
+      <article
+        class="article-shell"
+        data-copy-label={dictionary.articlePage.copyCode}
+        data-copied-label={dictionary.articlePage.copiedCode}
+      >
         <header class="article-meta" lang={locale}>
           <p class="article-meta__path">~/blog/{post.slug}.md</p>
           <time datetime={post.publishedAt.toISOString()}>
@@ -102,5 +107,227 @@ const tocHeadings = (
         />
       </article>
     </div>
+
+    <dialog
+      class="image-lightbox"
+      closedby="any"
+      aria-label={dictionary.articlePage.imagePreview}
+      data-image-lightbox
+    >
+      <div class="image-lightbox__header">
+        <p class="image-lightbox__caption" data-lightbox-caption></p>
+        <button type="button" class="image-lightbox__close" data-lightbox-close>
+          {dictionary.articlePage.closePreview}
+        </button>
+      </div>
+      <div class="image-lightbox__body">
+        <img class="image-lightbox__img" src="" alt="" data-lightbox-img />
+      </div>
+    </dialog>
   </main>
 </Layout>
+
+<script>
+  let activeTocObserver: IntersectionObserver | undefined;
+
+  const enhanceCodeBlocks = () => {
+    const shell = document.querySelector<HTMLElement>(".article-shell");
+    if (!shell) {
+      return;
+    }
+
+    const copyLabel = shell.dataset.copyLabel ?? "Copy";
+    const copiedLabel = shell.dataset.copiedLabel ?? "Copied";
+
+    shell
+      .querySelectorAll<HTMLPreElement>(".article-body pre.astro-code")
+      .forEach((pre) => {
+        if (pre.closest(".code-block")) {
+          return;
+        }
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "code-block";
+
+        const header = document.createElement("div");
+        header.className = "code-block__header";
+
+        const langSpan = document.createElement("span");
+        langSpan.className = "code-block__lang";
+        langSpan.textContent = pre.dataset.language || "text";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "code-block__copy";
+        copyBtn.textContent = copyLabel;
+
+        let resetTimer: number | undefined;
+        copyBtn.addEventListener("click", async () => {
+          const codeEl = pre.querySelector("code");
+          const text = codeEl ? codeEl.innerText : pre.innerText;
+          try {
+            await navigator.clipboard.writeText(text);
+            copyBtn.textContent = copiedLabel;
+            copyBtn.dataset.copied = "true";
+            if (resetTimer !== undefined) {
+              window.clearTimeout(resetTimer);
+            }
+            resetTimer = window.setTimeout(() => {
+              copyBtn.textContent = copyLabel;
+              delete copyBtn.dataset.copied;
+            }, 1600);
+          } catch {}
+        });
+
+        header.append(langSpan, copyBtn);
+        pre.parentNode?.insertBefore(wrapper, pre);
+        wrapper.append(header, pre);
+      });
+  };
+
+  const setupTocSpy = () => {
+    activeTocObserver?.disconnect();
+    activeTocObserver = undefined;
+
+    const tocLinks = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(".article-toc a[href^='#']"),
+    );
+    if (tocLinks.length === 0) {
+      return;
+    }
+
+    const linkById = new Map<string, HTMLAnchorElement>();
+    const targets: HTMLElement[] = [];
+
+    for (const link of tocLinks) {
+      const id = decodeURIComponent(link.getAttribute("href")?.slice(1) ?? "");
+      const heading = id ? document.getElementById(id) : null;
+      if (heading) {
+        linkById.set(id, link);
+        targets.push(heading);
+      }
+    }
+
+    if (targets.length === 0) {
+      return;
+    }
+
+    const setActiveId = (activeId: string) => {
+      for (const link of tocLinks) {
+        const id = decodeURIComponent(
+          link.getAttribute("href")?.slice(1) ?? "",
+        );
+        const isActive = id === activeId;
+        link.classList.toggle("is-active", isActive);
+        link.closest("li")?.classList.toggle("is-active", isActive);
+        if (isActive) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+    };
+
+    const visibleIds = new Set<string>();
+    activeTocObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visibleIds.add(entry.target.id);
+          } else {
+            visibleIds.delete(entry.target.id);
+          }
+        }
+
+        const firstVisible = targets.find((el) => visibleIds.has(el.id));
+        if (firstVisible) {
+          setActiveId(firstVisible.id);
+        }
+      },
+      { rootMargin: "-15% 0px -65% 0px", threshold: 0 },
+    );
+
+    for (const target of targets) {
+      activeTocObserver.observe(target);
+    }
+
+    setActiveId(targets[0].id);
+  };
+
+  const setupImageLightbox = () => {
+    const dialog = document.querySelector<HTMLDialogElement>(
+      "[data-image-lightbox]",
+    );
+    if (!dialog || dialog.dataset.bound === "true") {
+      return;
+    }
+    dialog.dataset.bound = "true";
+
+    const imgEl = dialog.querySelector<HTMLImageElement>("[data-lightbox-img]");
+    const captionEl = dialog.querySelector<HTMLElement>(
+      "[data-lightbox-caption]",
+    );
+    const closeBtn = dialog.querySelector<HTMLButtonElement>(
+      "[data-lightbox-close]",
+    );
+
+    closeBtn?.addEventListener("click", () => {
+      dialog.close();
+    });
+
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      dialog.addEventListener("click", (event) => {
+        if (event.target !== dialog) {
+          return;
+        }
+        const rect = dialog.getBoundingClientRect();
+        const isDialogContent =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!isDialogContent) {
+          dialog.close();
+        }
+      });
+    }
+
+    document
+      .querySelectorAll<HTMLImageElement>(".article-body img")
+      .forEach((img) => {
+        if (img.closest(".mermaid") || img.closest("a")) {
+          return;
+        }
+        img.dataset.zoomable = "true";
+        img.addEventListener("click", () => {
+          if (!imgEl) {
+            return;
+          }
+          imgEl.src = img.currentSrc || img.src;
+          imgEl.alt = img.alt;
+          if (captionEl) {
+            captionEl.textContent = img.alt || "";
+          }
+          dialog.showModal();
+        });
+      });
+  };
+
+  const initArticleEnhancements = () => {
+    enhanceCodeBlocks();
+    setupTocSpy();
+    setupImageLightbox();
+  };
+
+  const win = window as Window & { __hobrArticleInit?: boolean };
+  if (!win.__hobrArticleInit) {
+    win.__hobrArticleInit = true;
+    document.addEventListener("astro:before-swap", () => {
+      activeTocObserver?.disconnect();
+      activeTocObserver = undefined;
+    });
+    document.addEventListener("astro:page-load", initArticleEnhancements);
+  }
+
+  initArticleEnhancements();
+</script>

@@ -75,5 +75,10 @@ export const en = {
     next: "Next",
     startOfLog: "Start of the log",
     latestEntry: "Latest entry reached",
+    copyCode: "Copy",
+    copiedCode: "Copied",
+    closePreview: "Close preview",
+    imagePreview: "Image preview",
+    readingTime: (minutes: number) => `${minutes} min read`,
   },
 } as const;
