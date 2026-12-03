@@ -1,7 +1,6 @@
 import js from "@eslint/js";
 import path from "node:path";
 import globals from "globals";
-import tseslint from "typescript-eslint";
 import json from "@eslint/json";
 import css from "@eslint/css";
 import { defineConfig, includeIgnoreFile } from "eslint/config";
@@ -9,9 +8,20 @@ import eslintConfigPrettier from "eslint-config-prettier/flat";
 
 const gitignorePath = path.resolve(import.meta.dirname, ".gitignore");
 
+let tseslintRecommended: ReturnType<typeof defineConfig> = [];
+let hasTsEslint = false;
+
+try {
+  const tseslint = (await import("typescript-eslint")).default;
+  tseslintRecommended = tseslint.configs.recommended;
+  hasTsEslint = true;
+} catch {
+  // typescript-eslint currently rejects TypeScript 7.0; tsc --noEmit still checks .ts files.
+}
+
 export default defineConfig([
   includeIgnoreFile(gitignorePath),
-  tseslint.configs.recommended,
+  ...tseslintRecommended,
   {
     languageOptions: {
       globals: {
@@ -24,7 +34,9 @@ export default defineConfig([
     },
   },
   {
-    files: ["**/*.{js,mjs,cjs,ts,mts,cts}"],
+    files: hasTsEslint
+      ? ["**/*.{js,mjs,cjs,ts,mts,cts}"]
+      : ["**/*.{js,mjs,cjs}"],
     plugins: { js },
     extends: ["js/recommended"],
     languageOptions: { globals: globals.browser },
@@ -52,9 +64,9 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/styles/global.css"],
+    files: ["src/styles/**/*.css"],
     rules: {
-      // Astro view transitions rely on these pseudo-elements.
+      // Astro view transitions and progressively enhanced CSS features.
       "css/use-baseline": [
         "error",
         {
@@ -66,6 +78,8 @@ export default defineConfig([
             "position-try-fallbacks",
             "forced-color-adjust",
             "animation-timeline",
+            "scrollbar-width",
+            "overscroll-behavior",
           ],
           allowSelectors: [
             "selection",

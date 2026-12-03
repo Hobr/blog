@@ -144,6 +144,8 @@ const tocHeadings = (
 </Layout>
 
 <script>
+  import { attachDialogLightDismissFallback } from "../lib/client/dialog";
+
   let activeTocObserver: IntersectionObserver | undefined;
 
   const enhanceCodeBlocks = () => {
@@ -291,22 +293,7 @@ const tocHeadings = (
       dialog.close();
     });
 
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      dialog.addEventListener("click", (event) => {
-        if (event.target !== dialog) {
-          return;
-        }
-        const rect = dialog.getBoundingClientRect();
-        const isDialogContent =
-          rect.top <= event.clientY &&
-          event.clientY <= rect.top + rect.height &&
-          rect.left <= event.clientX &&
-          event.clientX <= rect.left + rect.width;
-        if (!isDialogContent) {
-          dialog.close();
-        }
-      });
-    }
+    attachDialogLightDismissFallback(dialog);
 
     document
       .querySelectorAll<HTMLImageElement>(".article-body img")

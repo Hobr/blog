@@ -3,4 +3,5 @@
 **/.hg
 **/node_modules
 .direnv
+.agents
 pnpm-lock.yaml

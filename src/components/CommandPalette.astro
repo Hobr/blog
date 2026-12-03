@@ -104,6 +104,7 @@ const paletteConfig = {
 
 <script>
   import { navigate } from "astro:transitions/client";
+  import { attachDialogLightDismissFallback } from "../lib/client/dialog";
 
   type IndexedPost = {
     title: string;
@@ -449,22 +450,7 @@ const paletteConfig = {
       dialog.close();
     });
 
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      dialog.addEventListener("click", (event) => {
-        if (event.target !== dialog) {
-          return;
-        }
-        const rect = dialog.getBoundingClientRect();
-        const isDialogContent =
-          rect.top <= event.clientY &&
-          event.clientY <= rect.top + rect.height &&
-          rect.left <= event.clientX &&
-          event.clientX <= rect.left + rect.width;
-        if (!isDialogContent) {
-          dialog.close();
-        }
-      });
-    }
+    attachDialogLightDismissFallback(dialog);
 
     input?.addEventListener("input", () => {
       void refreshPalette(dialog);
