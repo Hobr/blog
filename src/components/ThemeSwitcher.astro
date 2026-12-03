@@ -1,45 +1,106 @@
 ---
-import { defaultThemeId, themes } from "../data/themes";
+import { defaultTheme, defaultThemeId, themes } from "../data/themes";
 
 interface Props {
   label: string;
 }
 
 const { label } = Astro.props;
+const popoverId = "theme-popover";
 ---
 
-<label class="theme-switcher">
+<div class="theme-switcher">
   <span class="theme-switcher__label">{label}</span>
-  <select
-    class="theme-switcher__select"
-    name="theme"
-    aria-label={label}
-    data-theme-select
+  <button
+    type="button"
+    class="theme-switcher__trigger"
+    popovertarget={popoverId}
+    aria-label={`${label}: ${defaultTheme.label}`}
+    data-theme-trigger
+    data-label-prefix={label}
   >
-    {themes.map((theme) => (
-      <option value={theme.id} selected={theme.id === defaultThemeId}>
-        {theme.label}
-      </option>
-    ))}
-  </select>
-</label>
+    <span class="theme-swatches" aria-hidden="true" data-theme-trigger-swatches>
+      <span
+        class="theme-swatch"
+        style={`background:${defaultTheme.palette.background}`}
+      ></span>
+      <span
+        class="theme-swatch"
+        style={`background:${defaultTheme.palette.textMain}`}
+      ></span>
+      <span
+        class="theme-swatch"
+        style={`background:${defaultTheme.palette.accent}`}
+      ></span>
+    </span>
+    <span class="theme-switcher__current" data-theme-current-label>
+      {defaultTheme.label}
+    </span>
+    <span class="theme-switcher__caret" aria-hidden="true">
+      ^
+    </span>
+  </button>
+
+  <div
+    id={popoverId}
+    popover="auto"
+    class="theme-popover"
+    aria-label={label}
+    data-theme-popover
+  >
+    <div class="theme-popover__list">
+      {themes.map((theme) => {
+        const isDefault = theme.id === defaultThemeId;
+        return (
+          <button
+            type="button"
+            class="theme-popover__option"
+            data-theme-option={theme.id}
+            aria-pressed={isDefault ? "true" : "false"}
+          >
+            <span class="theme-swatches" aria-hidden="true">
+              <span
+                class="theme-swatch"
+                style={`background:${theme.palette.background}`}
+              ></span>
+              <span
+                class="theme-swatch"
+                style={`background:${theme.palette.textMain}`}
+              ></span>
+              <span
+                class="theme-swatch"
+                style={`background:${theme.palette.accent}`}
+              ></span>
+              <span
+                class="theme-swatch"
+                style={`background:${theme.palette.success}`}
+              ></span>
+            </span>
+            <span class="theme-popover__name">{theme.label}</span>
+            <span class="theme-popover__variant">{theme.variant}</span>
+            <span class="theme-popover__mark" aria-hidden="true">
+              {isDefault ? "*" : ""}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  </div>
+</div>
 
 <script>
-  import { THEME_STORAGE_KEY, resolveThemeId } from "../data/themes";
+  import {
+    THEME_STORAGE_KEY,
+    getThemeById,
+    isKnownThemeId,
+    resolveThemeId,
+    type ThemeId,
+  } from "../data/themes";
 
   const prefersLightScheme = (): boolean =>
     Boolean(window.matchMedia?.("(prefers-color-scheme: light)").matches);
 
-  const applyTheme = (themeId: string) => {
-    document.documentElement.dataset.theme = themeId;
-    document.querySelectorAll("[data-theme-select]").forEach((select) => {
-      if (select instanceof HTMLSelectElement) {
-        select.value = themeId;
-      }
-    });
-  };
-
-  const readTheme = (): string => {
+  const readTheme = (): ThemeId => {
     let stored: string | null = null;
     try {
       stored = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -48,47 +109,143 @@ const { label } = Astro.props;
     return resolveThemeId(stored, prefersLightScheme());
   };
 
-  const syncTheme = () => {
-    applyTheme(readTheme());
+  const updateMetaThemeColor = (doc: Document, color: string) => {
+    doc
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", color);
   };
 
-  syncTheme();
+  const applyTheme = (themeId: ThemeId, emit = true) => {
+    const theme = getThemeById(themeId);
+    document.documentElement.dataset.theme = theme.id;
+    document.documentElement.dataset.themeVariant = theme.variant;
+    updateMetaThemeColor(document, theme.palette.background);
 
-  document.addEventListener("astro:before-swap", (event) => {
-    if (!("newDocument" in event) || !(event.newDocument instanceof Document)) {
-      return;
+    document.querySelectorAll("[data-theme-trigger]").forEach((trigger) => {
+      if (!(trigger instanceof HTMLButtonElement)) {
+        return;
+      }
+
+      const prefix = trigger.dataset.labelPrefix ?? "";
+      trigger.setAttribute(
+        "aria-label",
+        prefix ? `${prefix}: ${theme.label}` : theme.label,
+      );
+
+      const labelEl = trigger.querySelector("[data-theme-current-label]");
+      if (labelEl) {
+        labelEl.textContent = theme.label;
+      }
+
+      const swatches = trigger.querySelectorAll<HTMLElement>(".theme-swatch");
+      const colors = [
+        theme.palette.background,
+        theme.palette.textMain,
+        theme.palette.accent,
+      ];
+      swatches.forEach((swatch, index) => {
+        if (colors[index]) {
+          swatch.style.background = colors[index];
+        }
+      });
+    });
+
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-theme-option]")
+      .forEach((option) => {
+        const isSelected = option.dataset.themeOption === theme.id;
+        option.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        const mark = option.querySelector(".theme-popover__mark");
+        if (mark) {
+          mark.textContent = isSelected ? "*" : "";
+        }
+      });
+
+    if (emit) {
+      window.dispatchEvent(
+        new CustomEvent("hobr:theme-change", {
+          detail: { themeId: theme.id, variant: theme.variant },
+        }),
+      );
     }
+  };
 
-    event.newDocument.documentElement.dataset.theme = readTheme();
-  });
-
-  document.addEventListener("astro:after-swap", syncTheme);
-
-  window.addEventListener("storage", (event) => {
-    if (event.key === null || event.key === THEME_STORAGE_KEY) {
-      syncTheme();
-    }
-  });
-
-  window
-    .matchMedia?.("(prefers-color-scheme: light)")
-    .addEventListener("change", syncTheme);
-
-  document.addEventListener("change", (event) => {
-    const target = event.target;
-    if (
-      !(target instanceof HTMLSelectElement) ||
-      !target.matches("[data-theme-select]")
-    ) {
-      return;
-    }
-
-    const nextTheme = resolveThemeId(target.value, prefersLightScheme());
-
+  const selectTheme = (candidateId: string) => {
+    const nextTheme = resolveThemeId(candidateId, prefersLightScheme());
     applyTheme(nextTheme);
 
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
     } catch {}
-  });
+  };
+
+  const syncTheme = () => {
+    applyTheme(readTheme());
+  };
+
+  const win = window as Window & { __hobrThemeInit?: boolean };
+  if (!win.__hobrThemeInit) {
+    win.__hobrThemeInit = true;
+
+    document.addEventListener("astro:before-swap", (event) => {
+      if (
+        !("newDocument" in event) ||
+        !(event.newDocument instanceof Document)
+      ) {
+        return;
+      }
+
+      const theme = getThemeById(readTheme());
+      event.newDocument.documentElement.dataset.theme = theme.id;
+      event.newDocument.documentElement.dataset.themeVariant = theme.variant;
+      updateMetaThemeColor(event.newDocument, theme.palette.background);
+    });
+
+    document.addEventListener("astro:after-swap", syncTheme);
+    document.addEventListener("astro:page-load", syncTheme);
+
+    window.addEventListener("storage", (event) => {
+      if (event.key === null || event.key === THEME_STORAGE_KEY) {
+        syncTheme();
+      }
+    });
+
+    window
+      .matchMedia?.("(prefers-color-scheme: light)")
+      .addEventListener("change", syncTheme);
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+
+      const option = target.closest<HTMLButtonElement>("[data-theme-option]");
+      if (!option) {
+        return;
+      }
+
+      const themeId = option.dataset.themeOption;
+      if (!themeId || !isKnownThemeId(themeId)) {
+        return;
+      }
+
+      selectTheme(themeId);
+
+      const popover = option.closest<HTMLElement>("[data-theme-popover]");
+      popover?.hidePopover?.();
+    });
+
+    window.addEventListener("hobr:set-theme", (event) => {
+      if (!(event instanceof CustomEvent)) {
+        return;
+      }
+      const themeId = event.detail?.themeId;
+      if (typeof themeId === "string" && isKnownThemeId(themeId)) {
+        selectTheme(themeId);
+      }
+    });
+  }
+
+  syncTheme();
 </script>

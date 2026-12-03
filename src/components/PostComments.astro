@@ -36,6 +36,28 @@ const { locale, label, slug } = Astro.props;
 
 <script>
   import "giscus";
+
+  const syncGiscusTheme = () => {
+    const variant =
+      document.documentElement.dataset.themeVariant === "light"
+        ? "light"
+        : "dark";
+
+    document.querySelectorAll("giscus-widget").forEach((widget) => {
+      if (widget.getAttribute("theme") !== variant) {
+        widget.setAttribute("theme", variant);
+      }
+    });
+  };
+
+  const win = window as Window & { __hobrGiscusInit?: boolean };
+  if (!win.__hobrGiscusInit) {
+    win.__hobrGiscusInit = true;
+    document.addEventListener("astro:page-load", syncGiscusTheme);
+    window.addEventListener("hobr:theme-change", syncGiscusTheme);
+  }
+
+  syncGiscusTheme();
 </script>
 
 <style>

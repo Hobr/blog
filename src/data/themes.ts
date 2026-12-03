@@ -21,11 +21,11 @@ export const themes = [
       backgroundSubtle: "#f2f1f4",
       backgroundElevated: "#d8d5dd",
       surfaceBorder: "#d8d5dd",
-      surfaceBorderStrong: "#a59daf",
-      textMain: "#8b8198",
-      textSoft: "#a59daf",
-      textStrong: "#72677e",
-      accent: "#7297b9",
+      surfaceBorderStrong: "#8b7f9a",
+      textMain: "#5e546b",
+      textSoft: "#6f647d",
+      textStrong: "#3d3547",
+      accent: "#3d6a94",
       accentContrast: "#fbf1f2",
       selection: "#d8d5dd",
       codeBackground: "#f2f1f4",
@@ -47,7 +47,7 @@ export const themes = [
       surfaceBorder: "#e0ccd1",
       surfaceBorderStrong: "#755f64",
       textMain: "#564448",
-      textSoft: "#755f64",
+      textSoft: "#6a5459",
       textStrong: "#42383a",
       accent: "#006e93",
       accentContrast: "#feedf3",
@@ -71,8 +71,8 @@ export const themes = [
       surfaceBorder: "#26233a",
       surfaceBorderStrong: "#908caa",
       textMain: "#e0def4",
-      textSoft: "#6e6a86",
-      textStrong: "#e0def4",
+      textSoft: "#908caa",
+      textStrong: "#f4f2ff",
       accent: "#c4a7e7",
       accentContrast: "#191724",
       selection: "#26233a",
@@ -93,9 +93,9 @@ export const themes = [
       backgroundSubtle: "#2e3c43",
       backgroundElevated: "#314549",
       surfaceBorder: "#314549",
-      surfaceBorderStrong: "#b2ccd6",
+      surfaceBorderStrong: "#9bb8c4",
       textMain: "#eeffff",
-      textSoft: "#546e7a",
+      textSoft: "#8099a6",
       textStrong: "#ffffff",
       accent: "#82aaff",
       accentContrast: "#263238",
@@ -119,7 +119,7 @@ export const themes = [
       surfaceBorder: "#44475a",
       surfaceBorderStrong: "#9ea8c7",
       textMain: "#f8f8f2",
-      textSoft: "#6272a4",
+      textSoft: "#90a0d0",
       textStrong: "#ffffff",
       accent: "#bd93f9",
       accentContrast: "#282a36",
@@ -143,7 +143,7 @@ export const themes = [
       surfaceBorder: "#d5c4a1",
       surfaceBorderStrong: "#7c6f64",
       textMain: "#3c3836",
-      textSoft: "#7c6f64",
+      textSoft: "#665c54",
       textStrong: "#282828",
       accent: "#458588",
       accentContrast: "#fbf1c7",
@@ -165,10 +165,10 @@ export const themes = [
       backgroundSubtle: "#e6e9ef",
       backgroundElevated: "#ccd0da",
       surfaceBorder: "#ccd0da",
-      surfaceBorderStrong: "#acb0be",
+      surfaceBorderStrong: "#8c8fa1",
       textMain: "#4c4f69",
-      textSoft: "#acb0be",
-      textStrong: "#dc8a78",
+      textSoft: "#656982",
+      textStrong: "#2c2f42",
       accent: "#1e66f5",
       accentContrast: "#eff1f5",
       selection: "#ccd0da",
@@ -191,8 +191,8 @@ export const themes = [
       surfaceBorder: "#414559",
       surfaceBorderStrong: "#626880",
       textMain: "#c6d0f5",
-      textSoft: "#626880",
-      textStrong: "#f2d5cf",
+      textSoft: "#949cbb",
+      textStrong: "#e6ecff",
       accent: "#8caaee",
       accentContrast: "#303446",
       selection: "#414559",
@@ -215,8 +215,8 @@ export const themes = [
       surfaceBorder: "#363a4f",
       surfaceBorderStrong: "#5b6078",
       textMain: "#cad3f5",
-      textSoft: "#5b6078",
-      textStrong: "#f4dbd6",
+      textSoft: "#939ab7",
+      textStrong: "#e8eeff",
       accent: "#8aadf4",
       accentContrast: "#24273a",
       selection: "#363a4f",
@@ -239,8 +239,8 @@ export const themes = [
       surfaceBorder: "#313244",
       surfaceBorderStrong: "#585b70",
       textMain: "#cdd6f4",
-      textSoft: "#585b70",
-      textStrong: "#f5e0dc",
+      textSoft: "#9399b2",
+      textStrong: "#edf1ff",
       accent: "#89b4fa",
       accentContrast: "#1e1e2e",
       selection: "#313244",
@@ -260,10 +260,19 @@ export const defaultLightThemeId: ThemeId = "base16-cupcake";
 
 export const themeIds: readonly ThemeId[] = themes.map((theme) => theme.id);
 const knownThemeIdSet = new Set<string>(themeIds);
+const themeByIdMap = new Map<ThemeId, (typeof themes)[number]>(
+  themes.map((theme) => [theme.id, theme]),
+);
 
 export function isKnownThemeId(value: string): value is ThemeId {
   return knownThemeIdSet.has(value);
 }
+
+export function getThemeById(themeId: ThemeId): (typeof themes)[number] {
+  return themeByIdMap.get(themeId) ?? themes[0];
+}
+
+export const defaultTheme = getThemeById(defaultThemeId);
 
 export function resolveThemeId(
   storedTheme: string | null | undefined,
@@ -277,23 +286,37 @@ export function resolveThemeId(
 }
 
 export function getThemeBootstrapScript(): string {
+  const themeMeta = Object.fromEntries(
+    themes.map((theme) => [
+      theme.id,
+      { v: theme.variant, bg: theme.palette.background },
+    ]),
+  );
+
   return `(() => {
     const storageKey = ${JSON.stringify(THEME_STORAGE_KEY)};
     const fallbackTheme = ${JSON.stringify(defaultThemeId)};
     const lightTheme = ${JSON.stringify(defaultLightThemeId)};
-    const knownThemes = new Set(${JSON.stringify(themeIds)});
+    const themeMeta = ${JSON.stringify(themeMeta)};
     let nextTheme = window.matchMedia?.("(prefers-color-scheme: light)").matches
         ? lightTheme
         : fallbackTheme;
 
     try {
         const storedTheme = window.localStorage.getItem(storageKey);
-        if (storedTheme && knownThemes.has(storedTheme)) {
+        if (storedTheme && Object.hasOwn(themeMeta, storedTheme)) {
             nextTheme = storedTheme;
         }
     } catch {}
 
+    const meta = themeMeta[nextTheme] ?? themeMeta[fallbackTheme];
     document.documentElement.dataset.theme = nextTheme;
+    if (meta) {
+        document.documentElement.dataset.themeVariant = meta.v;
+        document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute("content", meta.bg);
+    }
 })();`;
 }
 

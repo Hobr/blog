@@ -59,7 +59,13 @@ export default defineConfig([
         "error",
         {
           allowMediaConditions: ["prefers-reduced-transparency"],
-          allowProperties: ["backdrop-filter", "text-wrap"],
+          allowProperties: [
+            "backdrop-filter",
+            "text-wrap",
+            "position-area",
+            "position-try-fallbacks",
+            "forced-color-adjust",
+          ],
           allowSelectors: [
             "selection",
             "view-transition-old",

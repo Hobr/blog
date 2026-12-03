@@ -6,6 +6,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import ThemeSwitcher from "../components/ThemeSwitcher.astro";
 import { avatarUrl, siteDescription } from "../data/profile";
 import {
+  defaultTheme,
   defaultThemeId,
   getThemeBootstrapScript,
   getThemeStyles,
@@ -41,11 +42,15 @@ const themeBootstrapScript = getThemeBootstrapScript();
 ---
 
 <!doctype html>
-<html lang={documentLang} data-theme={defaultThemeId}>
+<html
+  lang={documentLang}
+  data-theme={defaultThemeId}
+  data-theme-variant={defaultTheme.variant}
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <meta name="theme-color" content="#191724" />
+    <meta name="theme-color" content={defaultTheme.palette.background} />
     <link rel="icon" type="image/png" href={avatarUrl} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link
