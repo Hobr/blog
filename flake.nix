@@ -11,8 +11,6 @@
         pkgs: with pkgs; [
           nodejs_latest
           pnpm
-          typescript
-          typescript-language-server
         ];
     };
 }
