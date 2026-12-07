@@ -19,10 +19,20 @@ try {
   // typescript-eslint currently rejects TypeScript 7.0; tsc --noEmit still checks .ts files.
 }
 
+const jsFiles = hasTsEslint
+  ? ["**/*.{js,mjs,cjs,ts,mts,cts}"]
+  : ["**/*.{js,mjs,cjs}"];
+
 export default defineConfig([
   includeIgnoreFile(gitignorePath),
+  {
+    files: jsFiles,
+    plugins: { js },
+    extends: ["js/recommended"],
+  },
   ...tseslintRecommended,
   {
+    files: jsFiles,
     languageOptions: {
       globals: {
         ...globals.browser,
@@ -32,14 +42,6 @@ export default defineConfig([
     rules: {
       "no-undef": "off",
     },
-  },
-  {
-    files: hasTsEslint
-      ? ["**/*.{js,mjs,cjs,ts,mts,cts}"]
-      : ["**/*.{js,mjs,cjs}"],
-    plugins: { js },
-    extends: ["js/recommended"],
-    languageOptions: { globals: globals.browser },
   },
   {
     files: ["**/*.json"],
