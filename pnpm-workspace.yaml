@@ -6,3 +6,6 @@ minimumReleaseAgeExclude:
   - katex@0.19.0
 onlyBuiltDependencies:
   - esbuild
+update:
+  ignoreDeps:
+    - typescript
