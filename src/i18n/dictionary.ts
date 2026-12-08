@@ -39,7 +39,7 @@ export type SiteDictionary = {
   home: {
     metaTitle: string;
     profileSubtitle: string;
-    latestSubtitle: string;
+    latestSubtitle: (count: number | string) => string;
     viewAll: string;
   };
   blogIndex: {

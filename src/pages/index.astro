@@ -8,7 +8,7 @@ import { getLatestPosts } from "../lib/posts";
 
 const locale = defaultLocale;
 const dictionary = getDictionary(locale);
-const latestPosts = await getLatestPosts(5);
+const latestPosts = await getLatestPosts(24);
 const profile = getProfile(locale);
 const contactGroups = getContactSiteGroups(locale);
 const alternateLinks = buildAlternateLinks(Astro.url.pathname);

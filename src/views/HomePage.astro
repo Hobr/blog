@@ -8,6 +8,7 @@ import type { ProfileData } from "../data/profile";
 import type { AlternateLink, Locale } from "../i18n/config";
 import { toLocalePath } from "../i18n/config";
 import type { SiteDictionary } from "../i18n/dictionary";
+import { DEFAULT_HOME_LATEST_COUNT } from "../lib/client/home-latest-fit";
 import type { BlogPost } from "../lib/posts";
 
 interface Props {
@@ -27,6 +28,11 @@ const {
   contactGroups,
   alternateLinks,
 } = Astro.props;
+
+const defaultVisibleCount = Math.min(
+  DEFAULT_HOME_LATEST_COUNT,
+  latestPosts.length,
+);
 ---
 
 <Layout
@@ -35,7 +41,7 @@ const {
   dictionary={dictionary}
   alternateLinks={alternateLinks}
 >
-  <main class="page-shell" id="main-content">
+  <main class="page-shell home-page" id="main-content" data-home-page>
     <div class="home-hero">
       <section class="terminal-panel home-hero__profile">
         <p class="terminal-prompt">
@@ -51,11 +57,20 @@ const {
       />
     </div>
 
-    <section class="terminal-panel latest-panel">
+    <section
+      class="terminal-panel latest-panel"
+      data-latest-panel
+      data-default-count={defaultVisibleCount}
+    >
       <div class="section-heading">
         <p class="terminal-prompt">
           <span aria-hidden="true">$</span>
-          {dictionary.home.latestSubtitle}
+          <span
+            data-latest-command
+            data-template={dictionary.home.latestSubtitle("{count}")}
+          >
+            {dictionary.home.latestSubtitle(defaultVisibleCount)}
+          </span>
         </p>
         <a class="text-action" href={toLocalePath(locale, "/blog")}>
           {dictionary.home.viewAll}
@@ -67,7 +82,34 @@ const {
         locale={locale}
         emptyMessage={dictionary.common.noPosts}
         readingTimeFormatter={dictionary.articlePage.readingTime}
+        initialVisibleCount={defaultVisibleCount}
       />
     </section>
   </main>
 </Layout>
+
+<script>
+  import { initHomeLatestFit } from "../lib/client/home-latest-fit";
+
+  let cleanupHomeFit: (() => void) | undefined;
+
+  const unmountHomeFit = () => {
+    cleanupHomeFit?.();
+    cleanupHomeFit = undefined;
+  };
+
+  const mountHomeFit = () => {
+    unmountHomeFit();
+    cleanupHomeFit = initHomeLatestFit();
+  };
+
+  const win = window as Window & { __hobrHomeLatestFitInit?: boolean };
+  if (!win.__hobrHomeLatestFitInit) {
+    win.__hobrHomeLatestFitInit = true;
+    document.addEventListener("astro:before-swap", unmountHomeFit);
+    document.addEventListener("astro:after-swap", mountHomeFit);
+    document.addEventListener("astro:page-load", mountHomeFit);
+  }
+
+  mountHomeFit();
+</script>

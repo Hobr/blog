@@ -9,6 +9,7 @@ interface Props {
   locale: Locale;
   emptyMessage?: string;
   readingTimeFormatter?: (minutes: number) => string;
+  initialVisibleCount?: number;
 }
 
 const {
@@ -16,6 +17,7 @@ const {
   locale,
   emptyMessage = "No posts found.",
   readingTimeFormatter,
+  initialVisibleCount,
 } = Astro.props;
 const formatReadingTime =
   readingTimeFormatter ?? getDictionary(locale).articlePage.readingTime;
@@ -23,10 +25,12 @@ const formatReadingTime =
 
 {posts.length > 0 ? (
   <ol class="post-list">
-    {posts.map((post) => {
+    {posts.map((post, index) => {
       const visibleTags = post.tags.slice(0, 3);
+      const isHidden =
+        initialVisibleCount !== undefined && index >= initialVisibleCount;
       return (
-        <li>
+        <li hidden={isHidden}>
           <a href={toLocalePath(locale, `/blog/${post.slug}`)}>
             <span class="post-list__main">
               <span class="post-list__title">{post.title}</span>

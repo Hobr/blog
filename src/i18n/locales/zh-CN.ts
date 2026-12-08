@@ -33,7 +33,7 @@ export const zhCN = {
   home: {
     metaTitle: "Hobr.Site | 首页",
     profileSubtitle: "whoami && cat ~/个人资料.txt",
-    latestSubtitle: "tail -n 5 ~/博客.log",
+    latestSubtitle: (count: number | string) => `tail -n ${count} ~/博客.log`,
     viewAll: "ls ~/博客",
   },
   blogIndex: {

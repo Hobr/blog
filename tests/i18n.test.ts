@@ -136,6 +136,8 @@ test("dictionaries resolve translated shell copy and dynamic formatters", () => 
 
   assert.equal(zh.nav.blog, "博客");
   assert.equal(en.nav.blog, "Blog");
+  assert.equal(zh.home.latestSubtitle(5), "tail -n 5 ~/博客.log");
+  assert.equal(en.home.latestSubtitle(8), "tail -n 8 ~/posts.log");
   assert.equal(zh.blogIndex.openTag("astro"), "./tags/astro");
   assert.equal(en.blogIndex.openTag("astro"), "./tags/astro");
   assert.equal(zh.tagPage.metaTitle("astro"), "Hobr.Site | #astro");

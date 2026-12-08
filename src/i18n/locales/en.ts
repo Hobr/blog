@@ -34,7 +34,7 @@ export const en = {
   home: {
     metaTitle: "Hobr.Site | Homepage",
     profileSubtitle: "whoami && cat ~/profile.txt",
-    latestSubtitle: "tail -n 5 ~/posts.log",
+    latestSubtitle: (count: number | string) => `tail -n ${count} ~/posts.log`,
     viewAll: "ls ~/posts",
   },
   blogIndex: {
