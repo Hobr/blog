@@ -8,7 +8,7 @@
       "sourceType": "github"
     },
     "deploy-to-vercel": {
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "computedHash": "66b99dfa063b1c405155e9bffd99c04ca3e312e81b168d540b757bb194b7400a",
       "skillPath": "skills/deploy-to-vercel/SKILL.md",
       "source": "vercel-labs/agent-skills",
@@ -22,7 +22,7 @@
       "sourceType": "github"
     },
     "vercel-cli-with-tokens": {
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "computedHash": "a294080c5464284c5ed06bde9e5bf0fb16981958600f4ae829eaab5d7f17d29a",
       "skillPath": "skills/vercel-cli-with-tokens/SKILL.md",
       "source": "vercel-labs/agent-skills",
@@ -64,14 +64,14 @@
       "sourceType": "github"
     },
     "web-design-guidelines": {
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
       "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     },
     "writing-guidelines": {
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "computedHash": "fe1390adbe2f7ba68d5fb85d3b14a1d55e71ce04cff5c175245c550d1c3a6f7e",
       "skillPath": "skills/writing-guidelines/SKILL.md",
       "source": "vercel-labs/agent-skills",
