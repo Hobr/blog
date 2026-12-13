@@ -8,7 +8,7 @@ tags:
 
 # 形态发生动力学智能的一般思想
 
-> 感谢 [Alan Turing](https://en.wikipedia.org/wiki/Alan_Turing), [John McCarthy](https://en.wikipedia.org/wiki/John_McCarthy_(computer_scientist)), [Yves Lafont](https://www.i2m.univ-amu.fr/perso/yves.lafont/bienvenue.html) 等人所提供的理论基础与实践经验, 感谢有史以来所有人类创造的一切智慧与知识.
+> 感谢 [Alan Turing](https://en.wikipedia.org/wiki/Alan_Turing), [John McCarthy](<https://en.wikipedia.org/wiki/John_McCarthy_(computer_scientist)>), [Yves Lafont](https://www.i2m.univ-amu.fr/perso/yves.lafont/bienvenue.html) 等人所提供的理论基础与实践经验, 感谢有史以来所有人类创造的一切智慧与知识.
 
 我对未来的强人工智能交出的一份强大且优雅的方案是: **基于拓扑形态发生与相变闭环的连续动力学智能**(Morphogenetic Dynamical Intelligence).
 
