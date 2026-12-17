@@ -22,7 +22,7 @@
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@xingwangzhe/satteri-mermaid": "^0.8.5",
-    "astro": "^7.5.1",
+    "astro": "^7.5.2",
     "giscus": "^1.6.0",
     "katex": "^0.19.1",
     "satteri-imgattr": "^0.1.1",
