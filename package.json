@@ -12,7 +12,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "node --test --experimental-strip-types tests/*.test.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "astro sync && tsc --noEmit",
     "lint": "prettier --check . && eslint .",
     "format": "prettier --write ."
   },
