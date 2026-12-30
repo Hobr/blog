@@ -22,7 +22,7 @@
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@xingwangzhe/satteri-mermaid": "^0.8.5",
-    "astro": "^7.5.3",
+    "astro": "^7.5.4",
     "giscus": "^1.6.0",
     "katex": "^0.19.4",
     "satteri-imgattr": "^0.1.1",
@@ -43,7 +43,7 @@
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "typescript": "6.0.3",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.79.0"
   },
   "lint-staged": {
     "**/*": "prettier --write --ignore-unknown"
