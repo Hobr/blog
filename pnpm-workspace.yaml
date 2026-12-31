@@ -6,6 +6,10 @@ minimumReleaseAgeExclude:
   - katex@0.19.0
 onlyBuiltDependencies:
   - esbuild
+overrides:
+  svgo>css-select: ^7.0.0
+  css-what: ^8.1.0
+  domutils: ^4.1.0
 update:
   ignoreDeps:
     - typescript
